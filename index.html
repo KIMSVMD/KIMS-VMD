@@ -161,6 +161,9 @@ a{color:inherit}
 <!-- ===== 집기 전체 ===== -->
 <style>
 .fxl{display:flex;flex-direction:column;gap:10px}
+#fxl .fxl{margin-bottom:24px}
+.sub{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:light-dark(#444,#ccc);margin:2px 0 8px}
+.alist>.sech{margin:10px 0 -4px}.alist>.sub{margin:0 0 -6px}.sech.warn h2{color:#d97706}
 .fr{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:4px 12px;align-items:start;border-radius:16px;border:1px solid var(--line);background:var(--card);padding:12px}
 .fr .th{width:64px;height:64px;border-radius:10px;background:var(--soft);overflow:hidden;display:grid;place-items:center;grid-row:span 3}
 .fr .th img{width:100%;height:100%;object-fit:cover}.fr .th .ico{color:light-dark(#d1d5db,#3a3d42)}
@@ -178,7 +181,7 @@ a{color:inherit}
 .tel .ico{width:14px;height:14px}
 .payt{font-weight:700;color:var(--ink)}
 </style>
-<section class="view px cont" id="v-fx"><div class="fxl" id="fxl"></div></section>
+<section class="view px cont" id="v-fx"><div id="fxl"></div></section>
 
 <!-- ===== 발주 방법 ===== -->
 <style>
@@ -308,15 +311,15 @@ a{color:inherit}
  <button type="button" id="nb-re" aria-label="새로고침"><svg class="ico"><use href="#i-rot"/></svg><span>새로고침</span></button>
 </nav>
 
-<script src="data.js?v=20261209e"></script>
+<script src="data.js?v=20261209f"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
-<script src="firebase-config.js?v=20261209e"></script>
+<script src="firebase-config.js?v=20261209f"></script>
 <script>
 {
-const CATS=['농산','수산','축산','공산','공통'];const HOWS=['사입','업체 발주','본부 일괄'];
+const CATS=['농산','수산','축산','공산','공통'];const HOWS=['사입','업체 발주','본부 일괄'];const TYPES=['모니터','일반 집기'];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.querySelectorAll('[data-pay]').forEach(el=>{const p=PAY[el.dataset.pay];el.hidden=!p;if(p)el.innerHTML=`<b>결제</b><strong>${esc(p.name)}</strong>${p.desc?`<span>${esc(p.desc)}</span>`:''}`});
@@ -327,11 +330,11 @@ const srcOf=p=>!p?'':typeof p.url==='string'&&/^https:\/\//.test(p.url)?p.url:(t
 const num=v=>{const n=Number(String(v??'').replace(/[^0-9.]/g,''));return n>0?n:null};
 const ph=p=>{const s=srcOf(p);return !s?null:s===p.url?{url:s,cap:String(p.cap||'')}:{src:s,cap:String(p.cap||'')}};
 const arr=v=>Array.isArray(v)?v:v&&typeof v==='object'?Object.values(v):[];
-const cleanF=d=>({no:Number(d.no)||0,name:String(d.name||''),spec:String(d.spec||''),cat:CATS.includes(d.cat)?d.cat:'공통',how:HOWS.includes(d.how)?d.how:'',shop:String(d.shop||''),tel:String(d.tel||''),link:String(d.link||'').trim(),price:num(d.price),moq:num(d.moq),days:num(d.days),note:String(d.note||''),photo:ph(d.photo)});
+const cleanF=d=>({no:Number(d.no)||0,name:String(d.name||''),type:TYPES.includes(d.type)?d.type:/모니터/.test(String(d.name||''))?'모니터':'일반 집기',spec:String(d.spec||''),cat:CATS.includes(d.cat)?d.cat:'공통',how:HOWS.includes(d.how)?d.how:'',shop:String(d.shop||''),tel:String(d.tel||''),link:String(d.link||'').trim(),price:num(d.price),moq:num(d.moq),days:num(d.days),note:String(d.note||''),photo:ph(d.photo)});
 const cleanD=d=>({order:Number(d.order)>0?Number(d.order):null,cats:arr(d.cats).filter(c=>CATS.includes(c)),title:String(d.title||''),method:String(d.method||''),place:String(d.place||''),point:String(d.point||''),note:String(d.note||''),
  photos:arr(d.photos).map(ph).filter(Boolean),items:arr(d.items).filter(i=>i&&typeof i.f==='string').map(i=>({f:i.f,q:num(i.q)}))});
 const IC=(n,c='')=>`<svg class="ico ${c}"><use href="#i-${n}"/></svg>`;
-let FX={},FL=[],DS=[],fdb=null,stor=null,auth=null,canEdit=false,ready=false,src='',dbEmpty=false,dbMsg='',catSel='전체',qList='',qFx='';
+let FX={},FL=[],DS=[],fdb=null,stor=null,auth=null,canEdit=false,ready=false,src='',dbEmpty=false,dbMsg='',catSel='전체',gSel='전체',gSelA='전체',qList='',qFx='';
 const drafts={},dirty={},confirmDel={};let focusId='',pinId='';
 
 const lines=d=>d.items.map(i=>({...i,fx:FX[i.f]})).filter(i=>i.fx);
@@ -370,12 +373,14 @@ const drawHead=h=>{const adm=h.startsWith('admin');
  if(h==='list'){const used=['전체',...CATS.filter(c=>DS.some(d=>d.cats.includes(c)))];
   x=`<label class="srch">${IC('search')}<input id="qL" type="search" value="${esc(qList)}" placeholder="연출·매대 검색..." aria-label="연출 검색">${qList?`<button type="button" data-clr="qL" aria-label="지우기">${IC('x')}</button>`:''}</label>
   <div class="chips no-sb">${used.map(c=>`<button class="chip" type="button" data-c="${c}" aria-pressed="${c===catSel}">${c==='전체'?'전체보기':c}</button>`).join('')}</div>`}
- else if(h==='fixtures')x=`<label class="srch" style="margin-bottom:12px">${IC('search')}<input id="qF" type="search" value="${esc(qFx)}" placeholder="집기·업체 검색..." aria-label="집기 검색">${qFx?`<button type="button" data-clr="qF" aria-label="지우기">${IC('x')}</button>`:''}</label>`;
+ else if(h==='admin-fx')x=chipsG(gSelA,true);
+ else if(h==='fixtures')x=`<label class="srch">${IC('search')}<input id="qF" type="search" value="${esc(qFx)}" placeholder="집기·업체 검색..." aria-label="집기 검색">${qFx?`<button type="button" data-clr="qF" aria-label="지우기">${IC('x')}</button>`:''}</label>`+chipsG(gSel,false);
  $('fhx').innerHTML=x;
  const xb=$('xls');if(xb)xb.onclick=doXls;
 };
 $('fhx').addEventListener('input',e=>{if(e.target.id==='qL'){qList=e.target.value;drawList()}if(e.target.id==='qF'){qFx=e.target.value;drawFx()}});
-$('fhx').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){catSel=c.dataset.c;$('fhx').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===c));drawList();return}
+$('fhx').addEventListener('click',e=>{const g=e.target.closest('.chip[data-g]');if(g){const adm=location.hash==='#admin-fx';if(adm)gSelA=g.dataset.g;else gSel=g.dataset.g;$('fhx').querySelectorAll('.chip[data-g]').forEach(x=>x.setAttribute('aria-pressed',x===g));adm?renderAdmin('F'):drawFx();return}
+ const c=e.target.closest('.chip[data-c]');if(c){catSel=c.dataset.c;$('fhx').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===c));drawList();return}
  const k=e.target.closest('[data-clr]');if(k){if(k.dataset.clr==='qL')qList='';else qFx='';drawHead(location.hash.slice(1)==='fixtures'?'fixtures':'list');k.dataset.clr==='qL'?drawList():drawFx()}});
 
 /* ---------- 연출 목록 ---------- */
@@ -420,19 +425,27 @@ $('lbX').addEventListener('click',closeLb);lb.addEventListener('click',e=>{if(e.
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(lb.classList.contains('on'))closeLb();else if($('ov').classList.contains('on'))location.hash='list'});
 
 /* ---------- 집기 전체 ---------- */
-const drawFx=()=>{const q=qFx.trim();const L=FL.filter(f=>!q||(f.name+f.shop+f.spec).includes(q));
- $('fxl').innerHTML=L.length?L.map(f=>{const ps=srcOf(f.photo),u=usedTitled(f.id);return `<div class="fr"><div class="th">${ps?`<img src="${esc(ps)}" alt="" loading="lazy">`:IC('box')}</div>
+const drawFx=()=>{const q=qFx.trim();const L=FL.filter(f=>(gSel==='전체'||grpOf(f)===gSel)&&(!q||(f.name+f.shop+f.spec).includes(q))),G=fxGroups(L);
+ $('fxl').innerHTML=G.length?G.map(g=>`<div class="sech"><h2>${g.t}</h2><span class="cnt">${g.items.length}개</span></div>`+g.subs.map(([sh,I])=>(sh?`<div class="sub">${esc(sh)}<span class="cnt">${I.length}개</span></div>`:'')+`<div class="fxl">${I.map(fxRow).join('')}</div>`).join('')).join(''):`<div class="empty">${IC('box')}찾는 집기가 없어요</div>`};
+const fxRow=f=>{const ps=srcOf(f.photo),u=usedTitled(f.id);return `<div class="fr"><div class="th">${ps?`<img src="${esc(ps)}" alt="" loading="lazy">`:IC('box')}</div>
   <div><div class="no">No.${f.no} · ${esc(f.cat)}</div><div class="nm">${esc(f.name)}${f.spec?`<span>${esc(f.spec)}</span>`:''}</div></div>
   <div class="p">${f.price?won(f.price):'<span style="color:var(--sub);font-weight:500;font-size:12px">단가 확인 중</span>'}</div>
   <div class="acts">${acts(f)}${f.note?`<span>· ${esc(f.note)}</span>`:''}</div>
-  ${u.length?`<div class="uses">쓰는 연출 ${u.map(d=>`<a href="#d-${esc(d.id)}">${esc(d.title)}</a>`).join('')}</div>`:''}</div>`}).join(''):`<div class="empty">${IC('box')}찾는 집기가 없어요</div>`};
+  ${u.length?`<div class="uses">쓰는 연출 ${u.map(d=>`<a href="#d-${esc(d.id)}">${esc(d.title)}</a>`).join('')}</div>`:''}</div>`};
+/* 집기 묶음: 모니터 → 업체 발주(업체별) → 사입 → 본부 일괄 → 확인 중 */
+const GRP=[{k:'mon',t:'모니터',c:'모니터'},{k:'vendor',t:'업체 발주 집기',c:'업체 발주'},{k:'buy',t:'사입 집기',c:'사입'},{k:'hq',t:'본부 일괄 집기',c:'본부 일괄'},{k:'tbd',t:'구매 방식 확인 중',c:'확인 중'}];
+const grpOf=f=>f.type==='모니터'?'mon':f.how==='업체 발주'?'vendor':f.how==='사입'?'buy':f.how==='본부 일괄'?'hq':'tbd';
+const shopsOf=L=>{const m=new Map();L.forEach(f=>{const s=f.shop.trim()||'업체 미정';if(!m.has(s))m.set(s,[]);m.get(s).push(f)});return [...m]};
+const fxGroups=L=>GRP.map(g=>({...g,items:L.filter(f=>grpOf(f)===g.k)})).filter(g=>g.items.length).map(g=>({...g,subs:g.k==='vendor'?shopsOf(g.items):[[null,g.items]]}));
+const fxOrdered=L=>fxGroups(L).flatMap(g=>g.subs.flatMap(([,I])=>I));
+const chipsG=(sel,adm)=>`<div class="chips no-sb">${[['전체','전체보기'],...GRP.filter(g=>adm||g.k!=='tbd').map(g=>[g.k,g.c])].map(([k,t])=>`<button class="chip" type="button" data-g="${k}" aria-pressed="${k===sel}">${t}</button>`).join('')}</div>`;
 const usedTitled=fid=>usedBy(fid).filter(d=>d.title.trim());
 
 /* ---------- 관리자 ---------- */
 const COL={D:'displays',F:'fixtures'};
 const listOf=k=>k==='D'?DS:FL;const keyOf=(k,id)=>k+':'+id;
 const drawAc=(k,id)=>{const el=document.getElementById('ac-'+k+'-'+id);if(!el)return;el.className='ac'+(dirty[keyOf(k,id)]?' dirty':'');el.innerHTML=(k==='D'?acD:acF)(id)};
-const renderAdmin=k=>{const list=$(k==='D'?'alistD':'alistF'),L=listOf(k),want=L.map(x=>x.id);
+const renderAdmin=k=>{const list=$(k==='D'?'alistD':'alistF'),L=listOf(k),want=(k==='F'?fxOrdered(L):L).map(x=>x.id);
  if(k==='D'&&want.includes(pinId))want.unshift(...want.splice(want.indexOf(pinId),1));
  $('addD').disabled=$('addF').disabled=src!=='db';if(src!=='db'){list.innerHTML='';return}
  [...list.children].forEach(c=>{if(!want.includes(c.dataset.id))c.remove()});
@@ -440,6 +453,10 @@ const renderAdmin=k=>{const list=$(k==='D'?'alistD':'alistF'),L=listOf(k),want=L
   if(list.children[i]!==el)list.insertBefore(el,list.children[i]||null);
   const dk=keyOf(k,id);if(!dirty[dk])drafts[dk]=structuredClone(L.find(x=>x.id===id));
   if(fresh||!dirty[dk])drawAc(k,id)});
+ if(k==='F'){const card=id=>document.getElementById('ac-F-'+id),hd=(c,h,before)=>{const e=document.createElement('div');e.className=c;e.innerHTML=h;list.insertBefore(e,before)};
+  fxGroups(L).forEach(g=>{const on=gSelA==='전체'||gSelA===g.k;g.items.forEach(f=>card(f.id).hidden=!on);if(!on)return;
+   hd('sech'+(g.k==='tbd'?' warn':''),`<h2>${g.t}</h2><span class="cnt">${g.items.length}개</span>`,card(g.subs[0][1][0].id));
+   g.subs.forEach(([sh,I])=>{if(sh)hd('sub',`${esc(sh)}<span class="cnt">${I.length}개</span>`,card(I[0].id))})})}
  if(k==='D'&&focusId){const t=document.querySelector(`#ac-D-${focusId} input[data-f="title"]`);if(t){focusId='';t.focus({preventScroll:true});t.closest('.ac').scrollIntoView({behavior:'smooth',block:'center'})}}
  if(!L.length)list.innerHTML=`<div class="empty">${IC('box')}아직 없어요. 위의 버튼으로 추가해 주세요.</div>`};
 const saveBar=(k,id)=>{const dk=keyOf(k,id);return `<div class="save"><span class="msg" id="sm-${k}-${id}">${dirty[dk]?'<span class="msg wait">저장 안 한 변경이 있어요</span>':''}</span>
@@ -459,7 +476,7 @@ const acD=id=>{const d=drafts[keyOf('D',id)],i=DS.findIndex(x=>x.id===id);
  ${d.photos.map((p,j)=>`<div class="row"><img src="${esc(srcOf(p))}" alt=""><input data-k="D" data-id="${id}" data-pj="${j}" value="${esc(p.cap)}" placeholder="사진 설명" aria-label="사진 ${j+1} 설명"><button class="btn" type="button" data-a="pup" data-k="D" data-id="${id}" data-j="${j}" aria-label="앞으로" ${j===0?'disabled':''}>◀</button><button class="btn dan" type="button" data-a="pdel" data-k="D" data-id="${id}" data-j="${j}">삭제</button></div>`).join('')}
  <div class="row">${stor?`<label class="addf">+ 사진 추가<input type="file" accept="image/*" multiple data-k="D" data-id="${id}"></label>`:''}<span class="msg wait" id="pm-D-${id}"></span></div>
  <div class="sec">필요한 집기</div>
- ${d.items.map((it,j)=>`<div class="irow"><select data-k="D" data-id="${id}" data-ij="${j}" aria-label="집기 ${j+1}"><option value="">집기 선택</option>${FL.map(f=>`<option value="${esc(f.id)}" ${f.id===it.f?'selected':''}>No.${f.no} ${esc(f.name)}${f.spec?' ('+esc(f.spec)+')':''}</option>`).join('')}</select>
+ ${d.items.map((it,j)=>`<div class="irow"><select data-k="D" data-id="${id}" data-ij="${j}" aria-label="집기 ${j+1}"><option value="">집기 선택</option>${fxGroups(FL).map(g=>`<optgroup label="${g.c}">${g.subs.flatMap(([,I])=>I).map(f=>`<option value="${esc(f.id)}" ${f.id===it.f?'selected':''}>No.${f.no} ${esc(f.name)}${f.spec?' ('+esc(f.spec)+')':''}${g.k==='vendor'&&f.shop?' · '+esc(f.shop):''}</option>`).join('')}</optgroup>`).join('')}</select>
   <input data-k="D" data-id="${id}" data-iq="${j}" value="${it.q??''}" placeholder="수량" inputmode="numeric" aria-label="수량"><div class="row"><button class="btn" type="button" data-a="iup" data-k="D" data-id="${id}" data-j="${j}" aria-label="위로" ${j===0?'disabled':''}>▲</button><button class="btn dan" type="button" data-a="idel" data-k="D" data-id="${id}" data-j="${j}">삭제</button></div></div>`).join('')}
  <div class="row"><button class="btn" type="button" data-a="iadd" data-k="D" data-id="${id}">+ 집기 추가</button><a href="#admin-fx" style="font-size:13px;color:var(--g);font-weight:600">목록에 없는 집기는 「집기 관리」에서 먼저 등록</a></div>
  ${saveBar('D',id)}</div>`};
@@ -469,6 +486,7 @@ const acF=id=>{const f=drafts[keyOf('F',id)],u=usedBy(id);
  <div class="g2">
   <label class="fld">집기명${inp('F',id,'name',f.name,'예: 체크천')}</label>
   <label class="fld">규격 / 모델${inp('F',id,'spec',f.spec,'예: 600×900')}</label>
+  <label class="fld">종류<select data-k="F" data-id="${id}" data-f="type">${TYPES.map(c=>`<option ${c===f.type?'selected':''}>${c}</option>`).join('')}</select></label>
   <label class="fld">카테고리<select data-k="F" data-id="${id}" data-f="cat">${CATS.map(c=>`<option ${c===f.cat?'selected':''}>${c}</option>`).join('')}</select></label>
   <label class="fld">구매 방식<select data-k="F" data-id="${id}" data-f="how"><option value="">선택</option>${HOWS.map(c=>`<option ${c===f.how?'selected':''}>${c}</option>`).join('')}</select></label>
   <label class="fld">구매처 / 업체${inp('F',id,'shop',f.shop,'예: 홍가')}</label>
@@ -533,10 +551,10 @@ async function doXls(){const b=$('xls');if(!b)return;const t0=b.innerHTML;b.text
  try{const X=await loadX();
   const r1=[['영역','상품','연출 방식','집기번호','집기명','규격','구매 방식','결제 방법','구매처','연락처','구매 링크','수량','단가(원)','금액(원)','소요기간(일)']];
   DS.filter(d=>d.title.trim()).forEach(d=>{const L=lines(d);if(!L.length)r1.push([d.cats.join(', '),d.title,d.method]);L.forEach(i=>{const f=i.fx;r1.push([d.cats.join(', '),d.title,d.method,f.no,f.name,f.spec,f.how,PAY[f.how]?.name??'',f.shop,f.tel,f.link,i.q??'',f.price??'',f.price&&i.q?f.price*i.q:'',f.days??''])});r1.push(['','','','','','','','','','','','','1세트 금액',total(d)]);r1.push([])});
-  const r2=[['집기번호','집기명','카테고리','규격','구매 방식','결제 방법','구매처','연락처','구매 링크','단가(원)','최소 수량','소요기간(일)','비고','쓰는 연출']];
-  FL.forEach(f=>r2.push([f.no,f.name,f.cat,f.spec,f.how,PAY[f.how]?.name??'',f.shop,f.tel,f.link,f.price??'',f.moq??'',f.days??'',f.note,usedTitled(f.id).map(d=>d.title).join(', ')]));
+  const r2=[['집기번호','집기명','종류','카테고리','규격','구매 방식','결제 방법','구매처','연락처','구매 링크','단가(원)','최소 수량','소요기간(일)','비고','쓰는 연출']];
+  fxOrdered(FL).forEach(f=>r2.push([f.no,f.name,f.type,f.cat,f.spec,f.how,PAY[f.how]?.name??'',f.shop,f.tel,f.link,f.price??'',f.moq??'',f.days??'',f.note,usedTitled(f.id).map(d=>d.title).join(', ')]));
   const wb=X.utils.book_new(),s1=X.utils.aoa_to_sheet(r1),s2=X.utils.aoa_to_sheet(r2);
-  s1['!cols']=[8,20,22,8,22,22,10,14,14,15,30,6,11,12,10].map(w=>({wch:w}));s2['!cols']=[8,22,8,22,10,14,14,15,30,11,8,10,24,30].map(w=>({wch:w}));
+  s1['!cols']=[8,20,22,8,22,22,10,14,14,15,30,6,11,12,10].map(w=>({wch:w}));s2['!cols']=[8,22,10,8,22,10,14,14,15,30,11,8,10,24,30].map(w=>({wch:w}));
   X.utils.book_append_sheet(wb,s1,'연출별 발주리스트');X.utils.book_append_sheet(wb,s2,'집기리스트');
   const data=X.write(wb,{bookType:'xlsx',type:'array'}),td=new Date(),ds=`${td.getFullYear()}${String(td.getMonth()+1).padStart(2,'0')}${String(td.getDate()).padStart(2,'0')}`;
   const url=URL.createObjectURL(new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));const a=document.createElement('a');a.href=url;a.download=`VMD_연출_발주리스트_${ds}.xlsx`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);b.innerHTML=t0}
