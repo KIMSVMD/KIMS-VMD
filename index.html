@@ -295,12 +295,12 @@ a{color:inherit}
  <button type="button" id="nb-re" aria-label="새로고침"><svg class="ico"><use href="#i-rot"/></svg><span>새로고침</span></button>
 </nav>
 
-<script src="data.js?v=20261209c"></script>
+<script src="data.js?v=20261209d"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
-<script src="firebase-config.js?v=20261209c"></script>
+<script src="firebase-config.js?v=20261209d"></script>
 <script>
 {
 const CATS=['농산','수산','축산','공산','공통'];const HOWS=['사입','업체 발주','본부 일괄'];
@@ -313,11 +313,11 @@ const num=v=>{const n=Number(String(v??'').replace(/[^0-9.]/g,''));return n>0?n:
 const ph=p=>{const s=srcOf(p);return !s?null:s===p.url?{url:s,cap:String(p.cap||'')}:{src:s,cap:String(p.cap||'')}};
 const arr=v=>Array.isArray(v)?v:v&&typeof v==='object'?Object.values(v):[];
 const cleanF=d=>({no:Number(d.no)||0,name:String(d.name||''),spec:String(d.spec||''),cat:CATS.includes(d.cat)?d.cat:'공통',how:HOWS.includes(d.how)?d.how:'',shop:String(d.shop||''),tel:String(d.tel||''),link:String(d.link||'').trim(),price:num(d.price),moq:num(d.moq),days:num(d.days),note:String(d.note||''),photo:ph(d.photo)});
-const cleanD=d=>({order:Number(d.order)||0,cats:arr(d.cats).filter(c=>CATS.includes(c)),title:String(d.title||''),method:String(d.method||''),place:String(d.place||''),point:String(d.point||''),note:String(d.note||''),
+const cleanD=d=>({order:Number(d.order)>0?Number(d.order):null,cats:arr(d.cats).filter(c=>CATS.includes(c)),title:String(d.title||''),method:String(d.method||''),place:String(d.place||''),point:String(d.point||''),note:String(d.note||''),
  photos:arr(d.photos).map(ph).filter(Boolean),items:arr(d.items).filter(i=>i&&typeof i.f==='string').map(i=>({f:i.f,q:num(i.q)}))});
 const IC=(n,c='')=>`<svg class="ico ${c}"><use href="#i-${n}"/></svg>`;
 let FX={},FL=[],DS=[],fdb=null,stor=null,auth=null,canEdit=false,ready=false,src='',dbEmpty=false,dbMsg='',catSel='전체',qList='',qFx='';
-const drafts={},dirty={},confirmDel={};let focusId='';
+const drafts={},dirty={},confirmDel={};let focusId='',pinId='';
 
 const lines=d=>d.items.map(i=>({...i,fx:FX[i.f]})).filter(i=>i.fx);
 const total=d=>lines(d).reduce((a,i)=>a+(i.fx.price&&i.q?i.fx.price*i.q:0),0);
@@ -417,6 +417,7 @@ const COL={D:'displays',F:'fixtures'};
 const listOf=k=>k==='D'?DS:FL;const keyOf=(k,id)=>k+':'+id;
 const drawAc=(k,id)=>{const el=document.getElementById('ac-'+k+'-'+id);if(!el)return;el.className='ac'+(dirty[keyOf(k,id)]?' dirty':'');el.innerHTML=(k==='D'?acD:acF)(id)};
 const renderAdmin=k=>{const list=$(k==='D'?'alistD':'alistF'),L=listOf(k),want=L.map(x=>x.id);
+ if(k==='D'&&want.includes(pinId))want.unshift(...want.splice(want.indexOf(pinId),1));
  $('addD').disabled=$('addF').disabled=src!=='db';if(src!=='db'){list.innerHTML='';return}
  [...list.children].forEach(c=>{if(!want.includes(c.dataset.id))c.remove()});
  want.forEach((id,i)=>{let el=document.getElementById('ac-'+k+'-'+id),fresh=!el;if(fresh){el=document.createElement('section');el.id='ac-'+k+'-'+id;el.dataset.id=id}
@@ -473,7 +474,7 @@ const onEdit=e=>{const t=e.target,k=t.dataset.k,id=t.dataset.id;if(!k||!id||t.ty
 const doSave=async(k,id)=>{const dk=keyOf(k,id),m=$('sm-'+k+'-'+id);m.innerHTML='<span class="msg wait">저장 중...</span>';
  const d=drafts[dk];if(k==='D'){const ar=areaOf(d);if(!ar||!String(d.title||'').trim()){m.innerHTML='<span class="msg err">영역과 상품을 입력해 주세요</span>';return}
   d.cats=[ar];d.items=d.items.filter(i=>i.f)}
- try{const c=(k==='D'?cleanD:cleanF)(d);await fdb.ref('vmd/'+COL[k]+'/'+id).set(c);dirty[dk]=false;drafts[dk]={id,...c};drawAc(k,id);$('sm-'+k+'-'+id).innerHTML='<span class="msg ok">저장했어요 ✓</span>'}
+ try{const c=(k==='D'?cleanD:cleanF)(d);if(k==='D'&&pinId===id)pinId='';await fdb.ref('vmd/'+COL[k]+'/'+id).set(c);dirty[dk]=false;drafts[dk]={id,...c};drawAc(k,id);$('sm-'+k+'-'+id).innerHTML='<span class="msg ok">저장했어요 ✓</span>'}
  catch(err){m.innerHTML='<span class="msg err">저장하지 못했어요. 다시 눌러 주세요.</span>'}};
 const onClick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.dataset.k,id=b.dataset.id,a=b.dataset.a,dk=keyOf(k,id),d=drafts[dk],j=+b.dataset.j;
  if(a==='save')return doSave(k,id);
@@ -504,8 +505,8 @@ const onFile=async e=>{const t=e.target;if(t.type!=='file')return;const k=t.data
   catch(err){const m2=$('pm-'+k+'-'+id);if(m2){m2.className='msg err';m2.textContent='사진을 올리지 못했어요. 다시 시도해 주세요.'}return}}
  const m=$('pm-'+k+'-'+id);if(m)m.textContent='사진을 올렸어요. 저장을 눌러 주세요.'};
 ['alistD','alistF'].forEach(x=>{const el=$(x);el.addEventListener('input',onEdit);el.addEventListener('change',e=>{if(e.target.tagName==='SELECT')onEdit(e);else onFile(e)});el.addEventListener('click',onClick)});
-$('addD').addEventListener('click',async()=>{const order=DS.reduce((a,d)=>Math.max(a,d.order),0)+1;
- try{await fdb.ref('vmd/displays/d'+Date.now().toString(36)).set(cleanD({order,title:'새 연출',cats:[],items:[{f:'',q:1}]}));setTimeout(()=>{const l=$('alistD').lastElementChild;if(l)l.scrollIntoView({behavior:'smooth',block:'start'})},400)}catch(e){}});
+$('addD').addEventListener('click',async()=>{const order=DS.reduce((a,d)=>Math.max(a,d.order||0),0)+1,nid='d'+Date.now().toString(36);
+ pinId=focusId=nid;try{await fdb.ref('vmd/displays/'+nid).set(cleanD({order,title:'',cats:[],items:[{f:'',q:1}]}))}catch(e){pinId=focusId=''}});
 $('addF').addEventListener('click',async()=>{const no=FL.reduce((a,f)=>Math.max(a,f.no),0)+1;
  try{await fdb.ref('vmd/fixtures/f'+Date.now().toString(36)).set(cleanF({no,name:'새 집기',cat:'공통'}));setTimeout(()=>{const l=$('alistF').lastElementChild;if(l)l.scrollIntoView({behavior:'smooth',block:'start'})},400)}catch(e){}});
 
@@ -563,7 +564,7 @@ const doImport=async()=>{const D=window.VMD_DATA,b=$('impB'),m=$('impM');if(!D||
 /* ---------- 시작: Firebase 실시간 구독, 실패하거나 비어 있으면 data.js ---------- */
 const byId=a=>Object.fromEntries(arr(a).filter(x=>x&&x.id).map(x=>[x.id,x]));
 const setData=(fx,ds)=>{FX={};Object.entries(fx||{}).forEach(([id,f])=>{if(f&&typeof f==='object')FX[id]={id,...cleanF(f)}});FL=Object.values(FX).sort((a,b)=>a.no-b.no);
- DS=Object.entries(ds||{}).filter(([,d])=>d&&typeof d==='object').map(([id,d])=>({id,...cleanD(d)})).sort((a,b)=>a.order-b.order)};
+ DS=Object.entries(ds||{}).filter(([,d])=>d&&typeof d==='object').map(([id,d])=>({id,...cleanD(d)})).sort((a,b)=>(a.order??1e15)-(b.order??1e15))};
 const useLocal=msg=>{const D=window.VMD_DATA;dbMsg=msg||'';if(msg)console.warn('[VMD]',msg);
  if(!D){$('status').textContent=dbEmpty?'DB가 비어 있고 data.js 파일도 없어요.':'데이터를 불러오지 못했어요. 잠시 후 새로고침해 주세요.';return}
  setData(byId(D.fixtures),byId(D.displays));src='local';ready=true;route()};
