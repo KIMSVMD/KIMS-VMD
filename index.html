@@ -58,7 +58,7 @@ a{color:inherit}
 </style>
 <header class="hd"><div class="in px">
  <a class="brand" href="#home"><b>VMD 연출 발주 가이드</b><span>강서점 모델점 기준</span></a>
- <a class="pillbtn" id="admBtn" href="#admin" hidden>관리자 모드</a>
+ <a class="pillbtn" id="admBtn" href="#admin">관리자 모드</a>
 </div></header>
 <div class="px" id="status" style="padding-top:60px;padding-bottom:60px;text-align:center;color:var(--sub)">불러오는 중...</div>
 
@@ -222,6 +222,11 @@ a{color:inherit}
 .lb button{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#000;display:grid;place-items:center}
 </style>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="연출 상세"><div class="md" id="md"></div></div>
+<div class="ov" id="lov" role="dialog" aria-modal="true" aria-label="관리자 로그인"><form class="md lg admin-v" id="lgf" novalidate>
+ <div class="mdh"><h2 style="font-size:20px;font-weight:800">관리자 로그인</h2><button class="x" type="button" id="lgx" aria-label="닫기"><svg class="ico"><use href="#i-x"/></svg></button></div>
+ <div class="ab"><label class="fld">이메일<input type="email" id="lgE" autocomplete="username" placeholder="admin@example.com"></label>
+ <label class="fld">비밀번호<input type="password" id="lgP" autocomplete="current-password"></label>
+ <span class="msg" id="lgM"></span><button class="btn pri" type="submit" id="lgB">로그인</button></div></form></div>
 <div class="lb" id="lb" role="dialog" aria-label="사진 크게 보기"><img id="lbImg" alt=""><button type="button" id="lbX" aria-label="닫기"><svg class="ico"><use href="#i-x"/></svg></button></div>
 
 <!-- ===== 관리자 ===== -->
@@ -258,7 +263,11 @@ a{color:inherit}
 .fph{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .fph>img{width:84px;height:84px;object-fit:cover;border-radius:12px;background:var(--soft)}
 .used{font-size:12px;color:var(--sub)}
+.lg{max-width:400px}
+.aimp{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px;border-radius:16px;padding:14px 16px;background:var(--gbg);font-size:14px;line-height:1.5}
+.aimp p{margin:0;max-width:640px}
 </style>
+<div class="px" id="aimpw" hidden><div class="aimp" id="aimp"></div></div>
 <section class="view px cont admin-v" id="v-admin"><div class="atop"><p>연출을 고치고 <b>저장</b>을 누르면 지점 화면에 바로 반영돼요. 집기는 「집기 관리」에 먼저 등록한 뒤 골라 넣어요.</p><button class="btn pri" type="button" id="addD">+ 새 연출 추가</button></div><div class="alist" id="alistD"></div></section>
 <section class="view px cont admin-v" id="v-adminfx"><div class="atop"><p>집기 1개 = 카드 1장. 여기서 고치면 이 집기를 쓰는 모든 연출에 반영돼요. 구매 링크는 https:// 로 시작해야 버튼이 생겨요.</p><button class="btn pri" type="button" id="addF">+ 새 집기 등록</button></div><div class="alist" id="alistF"></div></section>
 
@@ -281,6 +290,11 @@ a{color:inherit}
 </nav>
 
 <script src="data.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+<script src="firebase-config.js"></script>
 <script>
 {
 const CATS=['농산','수산','축산','공산','공통'];const HOWS=['사입','업체 발주','본부 일괄'];
@@ -288,14 +302,15 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const won=n=>Number(n).toLocaleString('ko-KR')+'원';
 const okLink=u=>typeof u==='string'&&/^https:\/\//.test(u.trim());
-const srcOf=p=>!p?'':p.id?'/_blob/'+encodeURIComponent(p.id):(typeof p.src==='string'&&/^img\/[\w-]+\.(jpg|png)$/.test(p.src)?p.src:'');
+const srcOf=p=>!p?'':typeof p.url==='string'&&/^https:\/\//.test(p.url)?p.url:(typeof p.src==='string'&&/^img\/[\w-]+\.(jpg|png)$/.test(p.src)?p.src:'');
 const num=v=>{const n=Number(String(v??'').replace(/[^0-9.]/g,''));return n>0?n:null};
-const ph=p=>p&&(typeof p.id==='string'||srcOf(p))?(p.id?{id:p.id,cap:String(p.cap||'')}:{src:p.src,cap:String(p.cap||'')}):null;
+const ph=p=>{const s=srcOf(p);return !s?null:s===p.url?{url:s,cap:String(p.cap||'')}:{src:s,cap:String(p.cap||'')}};
+const arr=v=>Array.isArray(v)?v:v&&typeof v==='object'?Object.values(v):[];
 const cleanF=d=>({no:Number(d.no)||0,name:String(d.name||''),spec:String(d.spec||''),cat:CATS.includes(d.cat)?d.cat:'공통',how:HOWS.includes(d.how)?d.how:'',shop:String(d.shop||''),tel:String(d.tel||''),link:String(d.link||'').trim(),price:num(d.price),moq:num(d.moq),days:num(d.days),note:String(d.note||''),photo:ph(d.photo)});
-const cleanD=d=>({order:Number(d.order)||0,cats:(Array.isArray(d.cats)?d.cats:[]).filter(c=>CATS.includes(c)),title:String(d.title||''),method:String(d.method||''),place:String(d.place||''),point:String(d.point||''),note:String(d.note||''),
- photos:(Array.isArray(d.photos)?d.photos:[]).map(ph).filter(Boolean),items:(Array.isArray(d.items)?d.items:[]).filter(i=>i&&typeof i.f==='string').map(i=>({f:i.f,q:num(i.q)}))});
+const cleanD=d=>({order:Number(d.order)||0,cats:arr(d.cats).filter(c=>CATS.includes(c)),title:String(d.title||''),method:String(d.method||''),place:String(d.place||''),point:String(d.point||''),note:String(d.note||''),
+ photos:arr(d.photos).map(ph).filter(Boolean),items:arr(d.items).filter(i=>i&&typeof i.f==='string').map(i=>({f:i.f,q:num(i.q)}))});
 const IC=(n,c='')=>`<svg class="ico ${c}"><use href="#i-${n}"/></svg>`;
-let FX={},FL=[],DS=[],db=null,assets=null,canEdit=false,ready=false,catSel='전체',qList='',qFx='';
+let FX={},FL=[],DS=[],fdb=null,stor=null,auth=null,canEdit=false,ready=false,src='',dbEmpty=false,dbMsg='',catSel='전체',qList='',qFx='';
 const drafts={},dirty={},confirmDel={};
 
 const lines=d=>d.items.map(i=>({...i,fx:FX[i.f]})).filter(i=>i.fx);
@@ -310,8 +325,8 @@ const acts=f=>`<span class="how ${howCls(f.how)}">${esc(f.how||'구매 방식 �
 const VIEWS=['v-home','v-list','v-fx','v-howto','v-admin','v-adminfx'];
 const route=()=>{let h=location.hash.slice(1)||'home';
  const adm=canEdit&&(h==='admin'||h==='admin-fx');
- const ab=$('admBtn');ab.hidden=!canEdit;ab.textContent=adm?'관리자 모드 종료':'관리자 모드';ab.href=adm?'#home':'#admin';ab.classList.toggle('adm-on',adm);
- VIEWS.forEach(v=>$(v).style.display='none');$('fh').style.display='none';
+ const ab=$('admBtn');ab.textContent=adm?'관리자 모드 종료':'관리자 모드';ab.href=adm?'#home':'#admin';ab.classList.toggle('adm-on',adm);
+ VIEWS.forEach(v=>$(v).style.display='none');$('fh').style.display='none';$('aimpw').hidden=true;
  if(!ready){closeModal(true);return}
  $('status').style.display='none';
  const det=h.startsWith('d-')?DS.find(d=>d.id===h.slice(2)):null;
@@ -319,7 +334,7 @@ const route=()=>{let h=location.hash.slice(1)||'home';
  if(h==='admin'||h==='admin-fx'){if(!adm)h='home'}
  if(!['home','list','fixtures','howto','admin','admin-fx'].includes(h))h='home';
  if(h==='home'){$('v-home').style.display='flex'}
- else{$('fh').style.display='block';drawHead(h);
+ else{$('fh').style.display='block';drawHead(h);if(adm)drawImp();
   const v={list:'v-list',fixtures:'v-fx',howto:'v-howto',admin:'v-admin','admin-fx':'v-adminfx'}[h];$(v).style.display='block';
   ({list:drawList,fixtures:drawFx,howto:()=>{},admin:()=>renderAdmin('D'),'admin-fx':()=>renderAdmin('F')})[h]()}
  if(det)openModal(det);else closeModal(true);
@@ -396,10 +411,12 @@ const COL={D:'displays',F:'fixtures'};
 const listOf=k=>k==='D'?DS:FL;const keyOf=(k,id)=>k+':'+id;
 const drawAc=(k,id)=>{const el=document.getElementById('ac-'+k+'-'+id);if(!el)return;el.className='ac'+(dirty[keyOf(k,id)]?' dirty':'');el.innerHTML=(k==='D'?acD:acF)(id)};
 const renderAdmin=k=>{const list=$(k==='D'?'alistD':'alistF'),L=listOf(k),want=L.map(x=>x.id);
+ $('addD').disabled=$('addF').disabled=src!=='db';if(src!=='db'){list.innerHTML='';return}
  [...list.children].forEach(c=>{if(!want.includes(c.dataset.id))c.remove()});
- want.forEach((id,i)=>{let el=document.getElementById('ac-'+k+'-'+id);if(!el){el=document.createElement('section');el.id='ac-'+k+'-'+id;el.dataset.id=id}
+ want.forEach((id,i)=>{let el=document.getElementById('ac-'+k+'-'+id),fresh=!el;if(fresh){el=document.createElement('section');el.id='ac-'+k+'-'+id;el.dataset.id=id}
   if(list.children[i]!==el)list.insertBefore(el,list.children[i]||null);
-  if(!dirty[keyOf(k,id)])drafts[keyOf(k,id)]=structuredClone(L.find(x=>x.id===id));drawAc(k,id)});
+  const dk=keyOf(k,id);if(!dirty[dk])drafts[dk]=structuredClone(L.find(x=>x.id===id));
+  if(fresh||!dirty[dk])drawAc(k,id)});
  if(!L.length)list.innerHTML=`<div class="empty">${IC('box')}아직 없어요. 위의 버튼으로 추가해 주세요.</div>`};
 const saveBar=(k,id)=>{const dk=keyOf(k,id);return `<div class="save"><span class="msg" id="sm-${k}-${id}">${dirty[dk]?'<span class="msg wait">저장 안 한 변경이 있어요</span>':''}</span>
  <div class="row">${dirty[dk]?`<button class="btn" type="button" data-a="undo" data-k="${k}" data-id="${id}">되돌리기</button>`:''}<button class="btn pri" type="button" data-a="save" data-k="${k}" data-id="${id}">저장</button></div></div>`};
@@ -416,7 +433,7 @@ const acD=id=>{const d=drafts[keyOf('D',id)],i=DS.findIndex(x=>x.id===id);
  <div class="fld">카테고리 (여러 개 선택 가능)<div class="row">${CATS.map(c=>`<button class="chip" type="button" data-a="cat" data-k="D" data-id="${id}" data-c="${c}" aria-pressed="${d.cats.includes(c)}">${c}</button>`).join('')}</div></div>
  <div class="sec">강서점 사진</div>
  ${d.photos.map((p,j)=>`<div class="row"><img src="${esc(srcOf(p))}" alt=""><input data-k="D" data-id="${id}" data-pj="${j}" value="${esc(p.cap)}" placeholder="사진 설명" aria-label="사진 ${j+1} 설명"><button class="btn" type="button" data-a="pup" data-k="D" data-id="${id}" data-j="${j}" aria-label="앞으로" ${j===0?'disabled':''}>◀</button><button class="btn dan" type="button" data-a="pdel" data-k="D" data-id="${id}" data-j="${j}">삭제</button></div>`).join('')}
- <div class="row">${assets?`<label class="addf">+ 사진 추가<input type="file" accept="image/*" multiple data-k="D" data-id="${id}"></label>`:''}<span class="msg wait" id="pm-D-${id}"></span></div>
+ <div class="row">${stor?`<label class="addf">+ 사진 추가<input type="file" accept="image/*" multiple data-k="D" data-id="${id}"></label>`:''}<span class="msg wait" id="pm-D-${id}"></span></div>
  <div class="sec">필요한 집기</div>
  ${d.items.map((it,j)=>`<div class="irow"><select data-k="D" data-id="${id}" data-ij="${j}" aria-label="집기 ${j+1}"><option value="">집기 선택</option>${FL.map(f=>`<option value="${esc(f.id)}" ${f.id===it.f?'selected':''}>No.${f.no} ${esc(f.name)}${f.spec?' ('+esc(f.spec)+')':''}</option>`).join('')}</select>
   <input data-k="D" data-id="${id}" data-iq="${j}" value="${it.q??''}" placeholder="수량" inputmode="numeric" aria-label="수량"><div class="row"><button class="btn" type="button" data-a="iup" data-k="D" data-id="${id}" data-j="${j}" aria-label="위로" ${j===0?'disabled':''}>▲</button><button class="btn dan" type="button" data-a="idel" data-k="D" data-id="${id}" data-j="${j}">삭제</button></div></div>`).join('')}
@@ -424,7 +441,7 @@ const acD=id=>{const d=drafts[keyOf('D',id)],i=DS.findIndex(x=>x.id===id);
  ${saveBar('D',id)}</div>`};
 const acF=id=>{const f=drafts[keyOf('F',id)],u=usedBy(id);
  return `<div class="ah"><b>No.${f.no} ${esc(f.name||'(이름 없음)')}</b>${delBtn('F',id,u.length?`${u.length}개 연출에서 쓰는 중 · `:'')}</div>
- <div class="ab"><div class="fph">${srcOf(f.photo)?`<img src="${esc(srcOf(f.photo))}" alt="">`:''}${assets?`<label class="addf">${f.photo?'사진 바꾸기':'+ 집기 사진'}<input type="file" accept="image/*" data-k="F" data-id="${id}"></label>`:''}${f.photo?`<button class="btn dan" type="button" data-a="fpdel" data-k="F" data-id="${id}">사진 삭제</button>`:''}<span class="msg wait" id="pm-F-${id}"></span></div>
+ <div class="ab"><div class="fph">${srcOf(f.photo)?`<img src="${esc(srcOf(f.photo))}" alt="">`:''}${stor?`<label class="addf">${f.photo?'사진 바꾸기':'+ 집기 사진'}<input type="file" accept="image/*" data-k="F" data-id="${id}"></label>`:''}${f.photo?`<button class="btn dan" type="button" data-a="fpdel" data-k="F" data-id="${id}">사진 삭제</button>`:''}<span class="msg wait" id="pm-F-${id}"></span></div>
  <div class="g2">
   <label class="fld">집기명${inp('F',id,'name',f.name,'예: 체크천')}</label>
   <label class="fld">규격 / 모델${inp('F',id,'spec',f.spec,'예: 600×900')}</label>
@@ -448,16 +465,17 @@ const onEdit=e=>{const t=e.target,k=t.dataset.k,id=t.dataset.id;if(!k||!id||t.ty
  else return;mark(k,id)};
 const doSave=async(k,id)=>{const dk=keyOf(k,id),m=$('sm-'+k+'-'+id);m.innerHTML='<span class="msg wait">저장 중...</span>';
  const d=drafts[dk];if(k==='D')d.items=d.items.filter(i=>i.f);
- try{const c=(k==='D'?cleanD:cleanF)(d);await db.doc(COL[k]+'/'+id).set(c);dirty[dk]=false;drafts[dk]={id,...c};drawAc(k,id);$('sm-'+k+'-'+id).innerHTML='<span class="msg ok">저장했어요 ✓</span>'}
+ try{const c=(k==='D'?cleanD:cleanF)(d);await fdb.ref('vmd/'+COL[k]+'/'+id).set(c);dirty[dk]=false;drafts[dk]={id,...c};drawAc(k,id);$('sm-'+k+'-'+id).innerHTML='<span class="msg ok">저장했어요 ✓</span>'}
  catch(err){m.innerHTML='<span class="msg err">저장하지 못했어요. 다시 눌러 주세요.</span>'}};
 const onClick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.dataset.k,id=b.dataset.id,a=b.dataset.a,dk=keyOf(k,id),d=drafts[dk],j=+b.dataset.j;
  if(a==='save')return doSave(k,id);
  if(a==='undo'){dirty[dk]=false;drafts[dk]=structuredClone(listOf(k).find(x=>x.id===id));return drawAc(k,id)}
  if(a==='del'||a==='delno'){confirmDel[dk]=a==='del';return drawAc(k,id)}
- if(a==='delyes'){try{await db.doc(COL[k]+'/'+id).delete()}catch(err){confirmDel[dk]=false;drawAc(k,id)}return}
+ if(a==='delyes'){try{await fdb.ref('vmd/'+COL[k]+'/'+id).remove()}catch(err){confirmDel[dk]=false;drawAc(k,id)}return}
  if(a==='up'||a==='down'){if(dirty[dk]){$('sm-'+k+'-'+id).innerHTML='<span class="msg err">먼저 저장한 뒤 순서를 바꿔 주세요</span>';return}
-  const i=DS.findIndex(x=>x.id===id),o=DS[i+(a==='up'?-1:1)];if(!o)return;const me=DS[i];
-  try{await db.doc('displays/'+me.id).update({order:o.order});await db.doc('displays/'+o.id).update({order:me.order})}catch(err){}return}
+  const i=DS.findIndex(x=>x.id===id),i2=i+(a==='up'?-1:1);if(!DS[i2])return;
+  const A=DS.map(x=>x.id);[A[i],A[i2]]=[A[i2],A[i]];const up={};A.forEach((x,n)=>{if(DS.find(d=>d.id===x).order!==n+1)up['displays/'+x+'/order']=n+1});
+  try{await fdb.ref('vmd').update(up)}catch(err){$('sm-'+k+'-'+id).innerHTML='<span class="msg err">순서를 바꾸지 못했어요</span>'}return}
  if(a==='cat'){const c=b.dataset.c;d.cats=d.cats.includes(c)?d.cats.filter(x=>x!==c):[...d.cats,c]}
  else if(a==='pup'&&j>0)[d.photos[j-1],d.photos[j]]=[d.photos[j],d.photos[j-1]];
  else if(a==='pdel')d.photos.splice(j,1);
@@ -467,16 +485,17 @@ const onClick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const 
  else if(a==='fpdel')d.photo=null;
  else return;dirty[dk]=true;drawAc(k,id)};
 const shrink=f=>new Promise(res=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const s=Math.min(1,1600/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);cv.toBlob(b=>res(b||f),'image/jpeg',.85)};im.onerror=()=>{URL.revokeObjectURL(u);res(f)};im.src=u});
+const upload=async b=>{const r=stor.ref(`vmd/photos/${Date.now()}_${Math.random().toString(36).slice(2,8)}.jpg`);await r.put(b,{contentType:b.type||'image/jpeg'});return r.getDownloadURL()};
 const onFile=async e=>{const t=e.target;if(t.type!=='file')return;const k=t.dataset.k,id=t.dataset.id,dk=keyOf(k,id),files=[...t.files];
  for(let i=0;i<files.length;i++){const m=$('pm-'+k+'-'+id);if(m)m.textContent=`사진 올리는 중... (${i+1}/${files.length})`;
-  try{const r=await assets.upload(await shrink(files[i]));if(k==='D')drafts[dk].photos.push({id:r.id,cap:'강서점'});else drafts[dk].photo={id:r.id,cap:''};dirty[dk]=true;drawAc(k,id)}
+  try{const url=await upload(await shrink(files[i]));if(k==='D')drafts[dk].photos.push({url,cap:'강서점'});else drafts[dk].photo={url,cap:''};dirty[dk]=true;drawAc(k,id)}
   catch(err){const m2=$('pm-'+k+'-'+id);if(m2){m2.className='msg err';m2.textContent='사진을 올리지 못했어요. 다시 시도해 주세요.'}return}}
  const m=$('pm-'+k+'-'+id);if(m)m.textContent='사진을 올렸어요. 저장을 눌러 주세요.'};
 ['alistD','alistF'].forEach(x=>{const el=$(x);el.addEventListener('input',onEdit);el.addEventListener('change',e=>{if(e.target.tagName==='SELECT')onEdit(e);else onFile(e)});el.addEventListener('click',onClick)});
 $('addD').addEventListener('click',async()=>{const order=DS.reduce((a,d)=>Math.max(a,d.order),0)+1;
- try{await db.collection('displays').doc('d'+Date.now().toString(36)).set(cleanD({order,title:'새 연출',cats:[],items:[{f:'',q:1}]}));setTimeout(()=>{const l=$('alistD').lastElementChild;if(l)l.scrollIntoView({behavior:'smooth',block:'start'})},400)}catch(e){}});
+ try{await fdb.ref('vmd/displays/d'+Date.now().toString(36)).set(cleanD({order,title:'새 연출',cats:[],items:[{f:'',q:1}]}));setTimeout(()=>{const l=$('alistD').lastElementChild;if(l)l.scrollIntoView({behavior:'smooth',block:'start'})},400)}catch(e){}});
 $('addF').addEventListener('click',async()=>{const no=FL.reduce((a,f)=>Math.max(a,f.no),0)+1;
- try{await db.collection('fixtures').doc('f'+Date.now().toString(36)).set(cleanF({no,name:'새 집기',cat:'공통'}));setTimeout(()=>{const l=$('alistF').lastElementChild;if(l)l.scrollIntoView({behavior:'smooth',block:'start'})},400)}catch(e){}});
+ try{await fdb.ref('vmd/fixtures/f'+Date.now().toString(36)).set(cleanF({no,name:'새 집기',cat:'공통'}));setTimeout(()=>{const l=$('alistF').lastElementChild;if(l)l.scrollIntoView({behavior:'smooth',block:'start'})},400)}catch(e){}});
 
 /* ---------- 엑셀 ---------- */
 let XLSX=null;
@@ -498,12 +517,56 @@ async function doXls(){const b=$('xls');if(!b)return;const t0=b.innerHTML;b.text
 $('nb-back').addEventListener('click',()=>history.back());$('nb-fwd').addEventListener('click',()=>history.forward());
 $('nb-home').addEventListener('click',()=>{location.hash='home'});$('nb-re').addEventListener('click',()=>location.reload());
 
-/* ---------- 시작 ---------- */
-(()=>{const D=window.VMD_DATA;
- if(!D){$('status').textContent='data.js 파일을 찾을 수 없어요. index.html과 같은 폴더에 data.js가 있는지 확인해 주세요.';return}
- FX={};(D.fixtures||[]).forEach(f=>{if(f&&f.id)FX[f.id]={id:f.id,...cleanF(f)}});FL=Object.values(FX).sort((a,b)=>a.no-b.no);
- DS=(D.displays||[]).filter(d=>d&&d.id).map(d=>({id:d.id,...cleanD(d)})).sort((a,b)=>a.order-b.order);
- ready=true;canEdit=false;route();
+/* ---------- 관리자 로그인 (Firebase Auth) ---------- */
+const lov=$('lov');
+const openLogin=()=>{$('lgM').className='msg err';$('lgM').textContent=auth?'':'firebase-config.js 설정값을 먼저 넣어 주세요.';$('lgB').disabled=!auth;lov.classList.add('on');document.body.style.overflow='hidden';$('lgE').focus()};
+const closeLogin=()=>{lov.classList.remove('on');document.body.style.overflow=''};
+$('admBtn').addEventListener('click',e=>{const h=location.hash.slice(1);
+ if(canEdit&&(h==='admin'||h==='admin-fx')){e.preventDefault();auth.signOut();location.hash='home';return}
+ if(!canEdit){e.preventDefault();openLogin()}});
+$('lgx').addEventListener('click',closeLogin);lov.addEventListener('click',e=>{if(e.target===lov)closeLogin()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&lov.classList.contains('on'))closeLogin()});
+const AUTH_ERR={'auth/invalid-credential':'이메일 또는 비밀번호가 맞지 않아요.','auth/wrong-password':'이메일 또는 비밀번호가 맞지 않아요.','auth/user-not-found':'이메일 또는 비밀번호가 맞지 않아요.','auth/invalid-email':'이메일 형식을 확인해 주세요.','auth/too-many-requests':'시도가 너무 많아요. 잠시 후 다시 해 주세요.','auth/network-request-failed':'인터넷 연결을 확인해 주세요.','auth/unauthorized-domain':'이 주소가 Firebase 승인 도메인에 없어요.'};
+$('lgf').addEventListener('submit',async e=>{e.preventDefault();if(!auth)return;const m=$('lgM'),b=$('lgB'),em=$('lgE').value.trim(),pw=$('lgP').value;
+ if(!em||!pw){m.className='msg err';m.textContent='이메일과 비밀번호를 넣어 주세요.';return}
+ m.className='msg wait';m.textContent='로그인 중...';b.disabled=true;
+ try{await auth.signInWithEmailAndPassword(em,pw);$('lgP').value='';m.textContent='';closeLogin();location.hash='admin'}
+ catch(err){m.className='msg err';m.textContent=AUTH_ERR[err.code]||'로그인하지 못했어요. ('+(err.code||'오류')+')'}
+ b.disabled=false});
+
+/* ---------- data.js → DB 가져오기 ---------- */
+const drawImp=()=>{const w=$('aimpw'),x=$('aimp');
+ if(src==='db'){w.hidden=true;return}w.hidden=false;
+ x.innerHTML=dbEmpty?`<p><b>DB가 비어 있어요.</b> 지금 지점 화면에는 data.js 데이터가 보여요. 아래 버튼으로 DB에 넣으면 여기서 고칠 수 있어요.</p><span class="row"><span class="msg" id="impM"></span><button class="btn pri" type="button" id="impB">data.js 데이터를 DB로 가져오기</button></span>`
+  :`<p class="msg err">${esc(dbMsg||'DB에 연결하지 못했어요.')} 연결된 뒤에 고칠 수 있어요.</p>`;
+ const b=$('impB');if(b)b.onclick=doImport};
+const doImport=async()=>{const D=window.VMD_DATA,b=$('impB'),m=$('impM');if(!D||!fdb)return;b.disabled=true;m.className='msg wait';m.textContent='가져오는 중...';
+ try{const [a,c]=await Promise.all(['fixtures','displays'].map(k=>fdb.ref('vmd/'+k).once('value')));
+  if(a.exists()||c.exists()){m.className='msg err';m.textContent='DB에 이미 데이터가 있어요.';return}
+  const fx={},ds={};arr(D.fixtures).forEach(f=>{if(f&&f.id)fx[f.id]=cleanF(f)});arr(D.displays).forEach(d=>{if(d&&d.id)ds[d.id]=cleanD(d)});
+  await fdb.ref('vmd').update({fixtures:fx,displays:ds})}
+ catch(err){m.className='msg err';m.textContent='가져오지 못했어요. ('+(err.code||'오류')+')';b.disabled=false}};
+
+/* ---------- 시작: Firebase 실시간 구독, 실패하거나 비어 있으면 data.js ---------- */
+const byId=a=>Object.fromEntries(arr(a).filter(x=>x&&x.id).map(x=>[x.id,x]));
+const setData=(fx,ds)=>{FX={};Object.entries(fx||{}).forEach(([id,f])=>{if(f&&typeof f==='object')FX[id]={id,...cleanF(f)}});FL=Object.values(FX).sort((a,b)=>a.no-b.no);
+ DS=Object.entries(ds||{}).filter(([,d])=>d&&typeof d==='object').map(([id,d])=>({id,...cleanD(d)})).sort((a,b)=>a.order-b.order)};
+const useLocal=msg=>{const D=window.VMD_DATA;dbMsg=msg||'';if(msg)console.warn('[VMD]',msg);
+ if(!D){$('status').textContent=dbEmpty?'DB가 비어 있고 data.js 파일도 없어요.':'데이터를 불러오지 못했어요. 잠시 후 새로고침해 주세요.';return}
+ setData(byId(D.fixtures),byId(D.displays));src='local';ready=true;route()};
+(()=>{const C=window.FIREBASE_CONFIG||{};
+ if(!window.firebase||!C.apiKey||!C.databaseURL)return useLocal('Firebase 설정 전이라 data.js 데이터를 보여주고 있어요.');
+ try{firebase.initializeApp(C);fdb=firebase.database();auth=firebase.auth();if(C.storageBucket)stor=firebase.storage()}
+ catch(err){fdb=auth=stor=null;return useLocal('Firebase를 시작하지 못했어요. firebase-config.js를 확인해 주세요.')}
+ auth.onAuthStateChanged(u=>{canEdit=!!u;if(ready)route()});
+ const raw={fixtures:null,displays:null};
+ const tm=setTimeout(()=>{if(src!=='db')useLocal('DB에 연결하지 못해 data.js 데이터를 보여주고 있어요.')},6000);
+ const apply=()=>{if(!raw.fixtures||!raw.displays)return;clearTimeout(tm);
+  dbEmpty=!Object.keys(raw.fixtures).length&&!Object.keys(raw.displays).length;
+  if(dbEmpty)return useLocal('');
+  setData(raw.fixtures,raw.displays);src='db';dbMsg='';ready=true;route()};
+ ['fixtures','displays'].forEach(k=>fdb.ref('vmd/'+k).on('value',s=>{const v=s.val();raw[k]=v&&typeof v==='object'?v:{};apply()},
+  err=>{clearTimeout(tm);useLocal('DB를 읽지 못했어요 ('+(err.code||err.message)+'). 보안 규칙을 확인해 주세요.')}));
 })();
 }
 </script>
