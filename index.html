@@ -224,8 +224,7 @@ a{color:inherit}
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="연출 상세"><div class="md" id="md"></div></div>
 <div class="ov" id="lov" role="dialog" aria-modal="true" aria-label="관리자 로그인"><form class="md lg admin-v" id="lgf" novalidate>
  <div class="mdh"><h2 style="font-size:20px;font-weight:800">관리자 로그인</h2><button class="x" type="button" id="lgx" aria-label="닫기"><svg class="ico"><use href="#i-x"/></svg></button></div>
- <div class="ab"><label class="fld">이메일<input type="email" id="lgE" autocomplete="username" placeholder="admin@example.com"></label>
- <label class="fld">비밀번호<input type="password" id="lgP" autocomplete="current-password"></label>
+ <div class="ab"><label class="fld">비밀번호<input type="password" id="lgP" autocomplete="current-password"></label>
  <span class="msg" id="lgM"></span><button class="btn pri" type="submit" id="lgB">로그인</button></div></form></div>
 <div class="lb" id="lb" role="dialog" aria-label="사진 크게 보기"><img id="lbImg" alt=""><button type="button" id="lbX" aria-label="닫기"><svg class="ico"><use href="#i-x"/></svg></button></div>
 
@@ -519,19 +518,20 @@ $('nb-home').addEventListener('click',()=>{location.hash='home'});$('nb-re').add
 
 /* ---------- 관리자 로그인 (Firebase Auth) ---------- */
 const lov=$('lov');
-const openLogin=()=>{$('lgM').className='msg err';$('lgM').textContent=auth?'':'firebase-config.js 설정값을 먼저 넣어 주세요.';$('lgB').disabled=!auth;lov.classList.add('on');document.body.style.overflow='hidden';$('lgE').focus()};
+const openLogin=()=>{$('lgM').className='msg err';$('lgM').textContent=auth?'':'firebase-config.js 설정값을 먼저 넣어 주세요.';$('lgB').disabled=!auth;lov.classList.add('on');document.body.style.overflow='hidden';$('lgP').focus()};
 const closeLogin=()=>{lov.classList.remove('on');document.body.style.overflow=''};
 $('admBtn').addEventListener('click',e=>{const h=location.hash.slice(1);
  if(canEdit&&(h==='admin'||h==='admin-fx')){e.preventDefault();auth.signOut();location.hash='home';return}
  if(!canEdit){e.preventDefault();openLogin()}});
 $('lgx').addEventListener('click',closeLogin);lov.addEventListener('click',e=>{if(e.target===lov)closeLogin()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&lov.classList.contains('on'))closeLogin()});
-const AUTH_ERR={'auth/invalid-credential':'이메일 또는 비밀번호가 맞지 않아요.','auth/wrong-password':'이메일 또는 비밀번호가 맞지 않아요.','auth/user-not-found':'이메일 또는 비밀번호가 맞지 않아요.','auth/invalid-email':'이메일 형식을 확인해 주세요.','auth/too-many-requests':'시도가 너무 많아요. 잠시 후 다시 해 주세요.','auth/network-request-failed':'인터넷 연결을 확인해 주세요.','auth/unauthorized-domain':'이 주소가 Firebase 승인 도메인에 없어요.'};
-$('lgf').addEventListener('submit',async e=>{e.preventDefault();if(!auth)return;const m=$('lgM'),b=$('lgB'),em=$('lgE').value.trim(),pw=$('lgP').value;
- if(!em||!pw){m.className='msg err';m.textContent='이메일과 비밀번호를 넣어 주세요.';return}
+const AUTH_ERR={'auth/invalid-credential':'비밀번호가 맞지 않아요','auth/invalid-login-credentials':'비밀번호가 맞지 않아요','auth/wrong-password':'비밀번호가 맞지 않아요','auth/user-not-found':'비밀번호가 맞지 않아요','auth/invalid-email':'관리자 이메일 설정(firebase-config.js)을 확인해 주세요.','auth/too-many-requests':'시도가 너무 많아요. 잠시 후 다시 해 주세요.','auth/network-request-failed':'인터넷 연결을 확인해 주세요.','auth/unauthorized-domain':'이 주소가 Firebase 승인 도메인에 없어요.'};
+$('lgf').addEventListener('submit',async e=>{e.preventDefault();if(!auth)return;const m=$('lgM'),b=$('lgB'),em=String(window.ADMIN_EMAIL||'').trim(),pw=$('lgP').value;
+ if(!em){m.className='msg err';m.textContent='관리자 이메일 설정(firebase-config.js)을 확인해 주세요.';return}
+ if(!pw){m.className='msg err';m.textContent='비밀번호를 넣어 주세요.';return}
  m.className='msg wait';m.textContent='로그인 중...';b.disabled=true;
  try{await auth.signInWithEmailAndPassword(em,pw);$('lgP').value='';m.textContent='';closeLogin();location.hash='admin'}
- catch(err){m.className='msg err';m.textContent=AUTH_ERR[err.code]||'로그인하지 못했어요. ('+(err.code||'오류')+')'}
+ catch(err){console.warn('[VMD] 로그인 실패',err.code);m.className='msg err';m.textContent=AUTH_ERR[err.code]||'로그인하지 못했어요. 잠시 후 다시 해 주세요.'}
  b.disabled=false});
 
 /* ---------- data.js → DB 가져오기 ---------- */
