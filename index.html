@@ -13,10 +13,10 @@
 <script>
 /* 결제 방법 문구 — 구매 방식별로 여기 한 곳만 고치면 발주 방법·상세 팝업·집기 전체·엑셀에 모두 반영돼요
    name: 결제 방법 이름(발주 방법 화면·엑셀)  short: 짧은 이름(배지 옆·결제 요약)
-   desc: 발주 방법 화면의 설명  ask: 업체 전달 문구에 들어가는 말 */
+   desc: 발주 방법 화면의 설명(없으면 생략) */
 const PAY={
- '사입':{name:'카드 결제',short:'카드 결제',desc:'구매 후 영수증 챙기기'},
- '업체 발주':{name:'세금계산서 발행',short:'세금계산서',desc:'주문할 때 "세금계산서 발행 부탁드립니다"라고 같이 말하기',ask:'세금계산서 발행 부탁드립니다.'},
+ '사입':{name:'카드 결제',short:'카드 결제'},
+ '업체 발주':{name:'세금계산서 발행 요청',short:'세금계산서 발행 요청'},
  '본부 일괄':{name:'본부에서 처리',short:'본부 처리',desc:'지점 결제 없음'}
 };
 </script>
@@ -197,7 +197,7 @@ a{color:inherit}
 </style>
 <section class="view px cont" id="v-howto"><div class="hw">
  <article><span class="how h-사입">사입</span><h3>지점에서 직접 구매</h3><div class="step"><i>1</i>연출 상세에서 <b>구매하러 가기</b>를 눌러요</div><div class="step"><i>2</i>필요한 수량만큼 지점에서 바로 구매해요</div><div class="mbox pay" data-pay="사입"></div><p class="tip">링크가 열리지 않으면 주소를 복사해 인터넷 창(크롬 등)에 붙여넣어 주세요.</p></article>
- <article><span class="how h-업체">업체 발주</span><h3>업체 담당자에게 주문</h3><div class="step"><i>1</i>연출 상세에 나온 담당자 번호로 연락해요</div><div class="step"><i>2</i>아래 내용을 그대로 전달해요</div><div class="mbox pay" data-pay="업체 발주"></div><div class="mbox"><b>전달 문구</b>킴스클럽 ○○점입니다. [집기명] [수량]개 주문 부탁드립니다. <span data-payask="업체 발주"></span> 받을 주소: ○○ / 담당자: ○○ (연락처)</div><p class="tip">운임비는 별도예요. 소요기간을 보고 미리 주문해 주세요.</p></article>
+ <article><span class="how h-업체">업체 발주</span><h3>업체 담당자에게 입고 요청</h3><div class="step"><i>1</i>연출 상세에 나온 담당자 번호로 연락해요</div><div class="step"><i>2</i>아래 내용을 그대로 전달해요</div><div class="mbox pay" data-pay="업체 발주"></div><div class="mbox"><b>전달 문구</b>킴스클럽 ○○점입니다. [집기명] [수량]개 입고 부탁드립니다. 받을 주소: ○○ / 담당자: ○○ (연락처)</div><p class="tip">운임비는 별도예요. 소요기간을 보고 미리 입고 요청해 주세요.</p></article>
  <article><span class="how h-본부">본부 일괄</span><h3>본부 VMD에 요청</h3><div class="step"><i>1</i>해외소싱 등 지점이 직접 살 수 없는 집기예요</div><div class="step"><i>2</i>필요한 집기와 수량을 본부 VMD에 요청해요</div><div class="mbox pay" data-pay="본부 일괄"></div><p class="tip">본부에서 모아서 한 번에 발주해요.</p></article>
 </div></section>
 
@@ -311,19 +311,18 @@ a{color:inherit}
  <button type="button" id="nb-re" aria-label="새로고침"><svg class="ico"><use href="#i-rot"/></svg><span>새로고침</span></button>
 </nav>
 
-<script src="data.js?v=20261209f"></script>
+<script src="data.js?v=20261209g"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
-<script src="firebase-config.js?v=20261209f"></script>
+<script src="firebase-config.js?v=20261209g"></script>
 <script>
 {
 const CATS=['농산','수산','축산','공산','공통'];const HOWS=['사입','업체 발주','본부 일괄'];const TYPES=['모니터','일반 집기'];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.querySelectorAll('[data-pay]').forEach(el=>{const p=PAY[el.dataset.pay];el.hidden=!p;if(p)el.innerHTML=`<b>결제</b><strong>${esc(p.name)}</strong>${p.desc?`<span>${esc(p.desc)}</span>`:''}`});
-document.querySelectorAll('[data-payask]').forEach(el=>{el.textContent=PAY[el.dataset.payask]?.ask||''});
 const won=n=>Number(n).toLocaleString('ko-KR')+'원';
 const okLink=u=>typeof u==='string'&&/^https:\/\//.test(u.trim());
 const srcOf=p=>!p?'':typeof p.url==='string'&&/^https:\/\//.test(p.url)?p.url:(typeof p.src==='string'&&/^img\/[\w-]+\.(jpg|png)$/.test(p.src)?p.src:'');
