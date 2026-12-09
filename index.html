@@ -178,6 +178,7 @@ a{color:inherit}
 .how{display:inline-flex;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;color:#fff}
 .h-사입{background:#006341}.h-업체{background:#111}.h-본부{background:#6b7280}.h-x{background:light-dark(#d1d5db,#4b4f55);color:light-dark(#555,#ddd)}
 .buy{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;background:#006341;color:#fff;text-decoration:none;font-weight:700;font-size:12px;white-space:nowrap}
+.ofb{background:var(--card);font-family:inherit;cursor:pointer}
 .tel{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:12px;white-space:nowrap}
 .tel .ico{width:13px;height:13px}
 .payt{font-weight:700;color:var(--ink)}
@@ -252,54 +253,22 @@ a{color:inherit}
 .pin.pop{transform:translate(-50%,-50%) scale(1.6)}
 #lbPl .pin{pointer-events:none;width:30px;height:30px;font-size:14px}
 .its li.hl{background:var(--gbg);transition:background .3s}
-.pobs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0 2px}
-.pobtn{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:999px;border:1.5px solid #111;background:var(--card);color:var(--ink);font-size:12px;font-weight:700}
-.pomk{margin-left:auto;height:28px;padding:0 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:12px;font-weight:700}
-/* 발주서 */
-.po-ov{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);overflow-y:auto;padding:12px 12px 40px}
-.potb{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:794px;margin:0 auto 12px;padding:10px;background:var(--card);border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.2)}
-.potb .pri{background:#006341;border-color:#006341;color:#fff}
-.potb a{text-decoration:none;display:inline-flex;align-items:center}
-@media (hover:hover) and (pointer:fine){.po-call{display:none!important}}
-.posheet{max-width:794px;margin:0 auto;aspect-ratio:210/297;background:#fff;color:#111;color-scheme:light;padding:44px 40px;font-size:13px;line-height:1.5;letter-spacing:-.02em;display:flex;flex-direction:column;gap:16px}
-@media(max-width:600px){.posheet{padding:22px 16px;font-size:12px}}
-.posheet h1{text-align:center;font-size:30px;font-weight:900;letter-spacing:.5em;margin:0 0 0 .5em}
-.posheet .podate{text-align:right;font-size:12px;color:#444}
-.posheet input,.posheet textarea{font:inherit;color:#111;background:transparent;border:0;border-bottom:1px solid #bbb;padding:2px 2px;width:100%;outline:none;border-radius:0}
-.posheet input:focus,.posheet textarea:focus{border-bottom-color:#006341;background:#f3faf6}
-.posheet textarea{border:1px solid #bbb;min-height:52px;resize:vertical;margin-top:6px}
-.poinfo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:600px){.poinfo{grid-template-columns:1fr}}
-.poinfo section{border:1.5px solid #111}
-.poinfo h2{font-size:13px;font-weight:800;background:#f2f2f2;border-bottom:1px solid #111;padding:6px 10px;margin:0;letter-spacing:.2em}
-.poinfo dl{display:grid;grid-template-columns:72px minmax(0,1fr);gap:6px 8px;margin:0;padding:10px;align-items:center}
-.poinfo dt{font-weight:700;color:#444}.poinfo dd{margin:0}
-.porow{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
-.porow label{display:flex;gap:8px;align-items:center;font-weight:700;white-space:nowrap}
-.porow input{width:auto}.porow input[type=number]{width:60px;text-align:right}
-.potbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-.potbl th,.potbl td{border:1px solid #333;padding:6px 8px;text-align:left;vertical-align:middle}
-.potbl th{background:#f2f2f2;font-weight:800;font-size:12px;white-space:nowrap}
-.potbl .r{text-align:right;white-space:nowrap}.potbl .c{text-align:center}
-.potbl td input{width:56px;text-align:right;border-bottom:1px solid #bbb}
-.potbl tr.off td{color:#aaa}.potbl tr.off td input{color:#aaa}
-.potbl tfoot td{font-weight:800;background:#fafafa}
-.ponote b{display:block;font-weight:800;margin-bottom:4px}
-.pofoot{margin-top:auto;text-align:center;font-size:11px;color:#777}
-@media print{
- @page{size:A4 portrait;margin:12mm}
- body>*:not(#po){display:none!important}
- html,body{background:#fff!important;overflow:visible!important}
- #po{position:static;background:none;padding:0;overflow:visible}
- .potb,.po-np{display:none!important}
- .posheet{max-width:none;aspect-ratio:auto;min-height:270mm;padding:0}
- .potbl tr.off{display:none}
- .posheet input,.posheet textarea{border:0!important;padding:0!important;background:none!important}
- .posheet textarea{resize:none;min-height:0}
- .posheet textarea:placeholder-shown{display:none}
- .posheet ::-webkit-calendar-picker-indicator{display:none}
-}
 .its .nb[data-nb]{cursor:pointer}
+.ofv{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.94);display:none;flex-direction:column;color:#fff}
+.ofv.on{display:flex}
+.ofh{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.ofh b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:800}
+.ofh span{font-size:13px;color:#bbb;font-variant-numeric:tabular-nums}
+.ofh button{width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#000;display:grid;place-items:center;flex:none}
+.ofst{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;user-select:none}
+.oftr{display:flex;height:100%;transition:transform .25s}.oftr.drag{transition:none}
+.ofs{flex:0 0 100%;height:100%;display:grid;place-items:center;overflow:hidden;padding:0 8px}
+.ofs img{max-width:100%;max-height:100%;object-fit:contain;background:#fff;transition:transform .2s;-webkit-user-drag:none}
+.ofs img.zm{transition:none}
+.ofar{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:#111;display:grid;place-items:center}
+.ofar.l{left:10px}.ofar.r{right:10px}
+.off{display:flex;justify-content:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.off a{display:inline-flex;align-items:center;height:44px;padding:0 24px;border-radius:999px;background:#006341;color:#fff;font-weight:700;font-size:14px;text-decoration:none}
 .lb>button{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#000;display:grid;place-items:center}
 </style>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="연출 상세"><div class="md" id="md"></div></div>
@@ -311,7 +280,9 @@ a{color:inherit}
  <div class="mdh"><h2 style="font-size:20px;font-weight:800">관리자 로그인</h2><button class="x" type="button" id="lgx" aria-label="닫기"><svg class="ico"><use href="#i-x"/></svg></button></div>
  <div class="ab"><label class="fld">비밀번호<input type="password" id="lgP" autocomplete="current-password"></label>
  <span class="msg" id="lgM"></span><button class="btn pri" type="submit" id="lgB">로그인</button></div></form></div>
-<div class="po-ov" id="po" role="dialog" aria-modal="true" aria-label="발주서" hidden><div class="potb"><button class="btn pri" type="button" id="poPrint">인쇄 / PDF 저장</button><button class="btn" type="button" id="poCopy">문자로 보낼 내용 복사</button><a class="btn po-call" id="poCall" href="#">전화 걸기</a><button class="btn" type="button" id="poX">닫기</button><span class="msg ok" id="poMsg" style="align-self:center"></span></div><div class="posheet" id="poSheet"></div></div>
+<div class="ofv" id="ofv" role="dialog" aria-modal="true" aria-label="발주서 크게 보기"><div class="ofh"><b id="ofT"></b><span id="ofN"></span><button type="button" id="ofX" aria-label="닫기"><svg class="ico"><use href="#i-x"/></svg></button></div>
+ <div class="ofst" id="ofSt"><div class="oftr" id="ofTr"></div><button class="ofar l" type="button" id="ofP" aria-label="이전 장"><svg class="ico"><use href="#i-left"/></svg></button><button class="ofar r" type="button" id="ofNx" aria-label="다음 장"><svg class="ico"><use href="#i-right"/></svg></button></div>
+ <div class="off"><a id="ofSave" href="#" target="_blank" rel="noopener">이미지 저장</a></div></div>
 <div class="lb" id="lb" role="dialog" aria-label="사진 크게 보기"><img id="lbImg" alt=""><div class="pl" id="lbPl" hidden></div><button type="button" id="lbX" aria-label="닫기"><svg class="ico"><use href="#i-x"/></svg></button></div>
 
 <!-- ===== 관리자 ===== -->
@@ -347,6 +318,10 @@ a{color:inherit}
 .cf{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:600}
 .fph{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .fph>img{width:84px;height:84px;object-fit:cover;border-radius:12px;background:var(--soft)}
+.ofa{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.ofa figure{margin:0;display:flex;flex-direction:column;gap:6px;align-items:center}
+.ofa figure img{width:84px;height:110px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:var(--soft)}
+.ofa figure div{display:flex;gap:4px}.ofa figure .btn{min-height:30px;padding:0 10px;font-size:12px}
 .used{font-size:12px;color:var(--sub)}
 .pe{max-width:900px}
 .peb{overflow-y:auto;padding:14px 20px;display:flex;flex-direction:column;gap:10px}
@@ -383,12 +358,12 @@ a{color:inherit}
  <button type="button" id="nb-re" aria-label="새로고침"><svg class="ico"><use href="#i-rot"/></svg><span>새로고침</span></button>
 </nav>
 
-<script src="data.js?v=20261209m"></script>
+<script src="data.js?v=20261209o"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
-<script src="firebase-config.js?v=20261209m"></script>
+<script src="firebase-config.js?v=20261209o"></script>
 <script>
 {
 const CATS=['농산','수산','축산','공산','공통'];const HOWS=['사입','업체 발주','VMD 직접 발주'];
@@ -406,7 +381,7 @@ const pinsOf=v=>arr(v).filter(q=>q&&typeof q.f==='string'&&q.f&&isFinite(q.x)&&i
 const ph=p=>{const s=srcOf(p);if(!s)return null;const o=s===p.url?{url:s,cap:String(p.cap||'')}:{src:s,cap:String(p.cap||'')},P=pinsOf(p.pins);if(P.length)o.pins=P;return o};
 const pinsIn=(P,I)=>{const fs=new Set(I.map(i=>i&&i.f));P.forEach(p=>{if(p.pins){p.pins=p.pins.filter(q=>fs.has(q.f));if(!p.pins.length)delete p.pins}});return P};
 const arr=v=>Array.isArray(v)?v:v&&typeof v==='object'?Object.values(v):[];
-const cleanF=d=>({no:Number(d.no)||0,name:String(d.name||''),type:TYPES.includes(d.type)?d.type:/모니터/.test(String(d.name||''))?'모니터':'일반 집기',spec:String(d.spec||''),cat:CATS.includes(d.cat)?d.cat:'공통',how:HOWS.includes(normHow(d.how))?normHow(d.how):'',shop:String(d.shop||''),tel:String(d.tel||''),link:String(d.link||'').trim(),price:num(d.price),moq:num(d.moq),days:num(d.days),note:String(d.note||''),photo:ph(d.photo)});
+const cleanF=d=>({no:Number(d.no)||0,name:String(d.name||''),type:TYPES.includes(d.type)?d.type:/모니터/.test(String(d.name||''))?'모니터':'일반 집기',spec:String(d.spec||''),cat:CATS.includes(d.cat)?d.cat:'공통',how:HOWS.includes(normHow(d.how))?normHow(d.how):'',shop:String(d.shop||''),tel:String(d.tel||''),link:String(d.link||'').trim(),price:num(d.price),moq:num(d.moq),days:num(d.days),note:String(d.note||''),photo:ph(d.photo),orderForms:arr(d.orderForms).map(ph).filter(Boolean).map(({pins,...o})=>o)});
 const DCATS=['모니터',...CATS];const isMon=d=>d.cats.includes('모니터');
 const cleanD=d=>({order:Number(d.order)>0?Number(d.order):null,cats:arr(d.cats).filter(c=>DCATS.includes(c)),title:String(d.title||''),method:String(d.method||''),place:String(d.place||''),point:String(d.point||''),note:String(d.note||''),
  photos:pinsIn(arr(d.photos).map(ph).filter(Boolean),arr(d.items)),items:arr(d.items).filter(i=>i&&typeof i.f==='string').map(i=>({f:i.f,q:num(i.q)}))});
@@ -421,7 +396,7 @@ const lead=d=>{const L=lines(d);return{max:Math.max(0,...L.map(i=>i.fx.days||0))
 const paySum=L=>{const c={},un='구매 방식 확인 중';L.forEach(i=>{const k=PAY[i.fx.how]?.short||un;c[k]=(c[k]||0)+1});return [...HOWS.map(h=>PAY[h]?.short),un].filter((k,n,a)=>k&&c[k]&&a.indexOf(k)===n).map(k=>k+' '+c[k]+'건').join(' · ')};
 const usedBy=fid=>DS.filter(d=>d.items.some(i=>i.f===fid));
 const howCls=h=>h==='사입'?'h-사입':h==='업체 발주'?'h-업체':h==='VMD 직접 발주'?'h-본부':'h-x';
-const acts=f=>`<span class="how ${howCls(f.how)}">${esc(f.how||'구매 방식 확인 중')}</span>${PAY[f.how]?`<span class="payt">${esc(PAY[f.how].short)}</span>`:''}${f.shop?`<span>${esc(f.shop)}</span>`:''}${okLink(f.link)?`<a class="buy" href="${esc(f.link)}" target="_blank" rel="noopener">구매하러 가기</a>`:''}${f.tel?`<a class="tel" href="tel:${esc(f.tel.replace(/[^0-9+]/g,''))}">${IC('phone')}${esc(f.tel)}</a>`:''}${f.how==='VMD 직접 발주'?'<span>VMD에 요청 (매장 사양 확인 후 발주)</span>':''}${f.days?`<span>약 ${f.days}일 소요</span>`:''}`;
+const acts=f=>`<span class="how ${howCls(f.how)}">${esc(f.how||'구매 방식 확인 중')}</span>${PAY[f.how]?`<span class="payt">${esc(PAY[f.how].short)}</span>`:''}${f.shop?`<span>${esc(f.shop)}</span>`:''}${okLink(f.link)?`<a class="buy" href="${esc(f.link)}" target="_blank" rel="noopener">구매하러 가기</a>`:''}${f.tel?`<a class="tel" href="tel:${esc(f.tel.replace(/[^0-9+]/g,''))}">${IC('phone')}${esc(f.tel)}</a>`:''}${f.id&&f.orderForms&&f.orderForms.length?`<button class="tel ofb" type="button" data-ofv="${esc(f.id)}">발주서${f.orderForms.length>1?' '+f.orderForms.length+'장':''}</button>`:''}${f.how==='VMD 직접 발주'?'<span>VMD에 요청 (매장 사양 확인 후 발주)</span>':''}${f.days?`<span>약 ${f.days}일 소요</span>`:''}`;
 
 /* ---------- 라우팅 ---------- */
 const VIEWS=['v-home','v-list','v-fx','v-howto','v-admin','v-adminfx'];
@@ -483,7 +458,7 @@ const fitPl=im=>{const l=im&&im.nextElementSibling;if(!l||!l.classList.contains(
  l.style.left=im.offsetLeft+(w-dw)/2+'px';l.style.top=im.offsetTop+(h-dh)/2+'px';l.style.width=dw+'px';l.style.height=dh+'px';l.hidden=false};
 const fitWhenLoaded=im=>{if(im.complete&&im.naturalWidth)fitPl(im);else im.addEventListener('load',()=>fitPl(im),{once:true})};
 window.addEventListener('resize',()=>document.querySelectorAll('.car img,#lbImg,#peImg').forEach(fitPl));
-const openModal=d=>{curD=d;const P=d.photos.filter(srcOf),L=lines(d),t=total(d),ld=lead(d);carIdx=0;
+const openModal=d=>{const P=d.photos.filter(srcOf),L=lines(d),t=total(d),ld=lead(d);carIdx=0;
  $('md').innerHTML=`<div class="mdh"><div>${d.cats.map(c=>`<span class="bk" style="font-size:12px;padding:4px 12px">${c}</span>`).join('')}</div><button class="x" type="button" id="mdx" aria-label="닫기">${IC('x')}</button></div>
  <div class="mdb"><h2>${esc(d.title||'(이름 없음)')}</h2>${d.method?`<div class="mt2">연출 방식<span>${esc(d.method)}</span></div>`:'<div style="height:14px"></div>'}
  ${P.length?`<div class="car"><div class="tr" id="tr">${P.map(p=>`<figure><img src="${esc(srcOf(p))}" alt="${esc(p.cap)}">${pinLayer(p,L)}${p.cap?`<figcaption>${esc(p.cap)}</figcaption>`:''}</figure>`).join('')}</div>
@@ -496,7 +471,6 @@ const openModal=d=>{curD=d;const P=d.photos.filter(srcOf),L=lines(d),t=total(d),
    <ol class="its">${L.map((i,k)=>{const f=i.fx,ps=srcOf(f.photo);return `<li data-ln="${k+1}"><span class="nb"${P.some(p=>(p.pins||[]).some(q=>pinNo(L,q.f)===k+1))?` data-nb="${k+1}"`:''}>${k+1}</span><div class="th">${ps?`<img src="${esc(ps)}" alt="" loading="lazy">`:IC('box')}</div>
     <div class="nm">${esc(f.name)}${f.spec?`<span>${esc(f.spec)}</span>`:''}</div><div class="am">${i.q?i.q+'개':'수량 확인 중'}<span>${f.price?won(f.price)+(i.q&&i.q>1?' × '+i.q:''):'단가 확인 중'}</span></div>
     <div class="acts">${acts(f)}</div></li>`}).join('')||'<li style="display:block;color:var(--sub)">등록된 집기가 없어요</li>'}</ol>
-   ${vendorsOf(L.filter(i=>i.fx.how==='업체 발주').map(i=>i.fx)).map(([sh])=>`<button class="pobtn" type="button" data-po="${esc(sh)}">${esc(sh)} 발주서 보기</button>`).join('').replace(/^(.+)$/s,'<div class="pobs">$1</div>')}
    ${L.length?`<div class="paysum"><b>결제</b>${esc(paySum(L))}</div>`:''}<div class="tot"><span>1세트 금액${missing(d)?' (확인 중 제외)':''} · 운임비 별도</span><b>${t?won(t):'-'}</b></div></div>
  </div></div>`;
  $('ov').classList.add('on');document.body.style.overflow='hidden';
@@ -509,7 +483,6 @@ $('ov').addEventListener('click',e=>{
  const nb=e.target.closest('.nb[data-nb]');if(nb){const tr=$('tr'),F=tr?[...tr.children]:[],k=F.findIndex(x=>x.querySelector(`.pin[data-pn="${nb.dataset.nb}"]`));if(k<0)return;
   carIdx=k;tr.scrollTo({left:F[k].offsetLeft,behavior:'smooth'});tr.closest('.car').scrollIntoView({behavior:'smooth',block:'nearest'});
   F[k].querySelectorAll(`.pin[data-pn="${nb.dataset.nb}"]`).forEach(x=>{x.classList.add('pop');setTimeout(()=>x.classList.remove('pop'),800)});return}
- const po=e.target.closest('[data-po]');if(po){openPO({shop:po.dataset.po,d:curD});return}
  if(e.target.closest('[data-mon]')){e.preventDefault();catSel='모니터';location.hash='list';return}
  if(e.target===$('ov')||e.target.closest('#mdx')){location.hash='list';return}
  const m=e.target.closest('[data-m]');if(m){const tr=$('tr'),n=tr.children.length;carIdx=(carIdx+Number(m.dataset.m)+n)%n;tr.children[carIdx].scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});return}
@@ -518,9 +491,45 @@ const lb=$('lb'),closeLb=()=>lb.classList.remove('on');
 $('lbX').addEventListener('click',closeLb);lb.addEventListener('click',e=>{if(e.target===lb)closeLb()});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(lb.classList.contains('on'))closeLb();else if($('ov').classList.contains('on'))location.hash='list'});
 
+/* ---------- 발주서 이미지 보기 (좌우 넘기기 · 핀치 확대) ---------- */
+let OF=null;const ofv=$('ofv'),ofSt=$('ofSt'),ofTr=$('ofTr');
+const ofImg=()=>OF&&ofTr.children[OF.i]?ofTr.children[OF.i].querySelector('img'):null;
+const ofApply=anim=>{const im=ofImg();if(!im)return;const mx=(OF.s-1)*im.clientWidth/2,my=(OF.s-1)*im.clientHeight/2;
+ OF.x=Math.max(-mx,Math.min(mx,OF.x));OF.y=Math.max(-my,Math.min(my,OF.y));im.classList.toggle('zm',!anim);im.style.transform=OF.s>1?`translate(${OF.x}px,${OF.y}px) scale(${OF.s})`:''};
+const ofTrk=dx=>{ofTr.classList.toggle('drag',!!dx);ofTr.style.transform=`translateX(calc(${-OF.i*100}% + ${dx||0}px))`};
+const ofGo=i=>{const n=OF.P.length;OF.i=Math.max(0,Math.min(n-1,i));OF.s=1;OF.x=OF.y=0;ofTr.querySelectorAll('img').forEach(im=>{im.style.transform=''});ofTrk(0);
+ $('ofN').textContent=n>1?`${OF.i+1} / ${n}`:'';$('ofSave').href=OF.P[OF.i];$('ofP').hidden=OF.i===0;$('ofNx').hidden=OF.i>=n-1};
+const openOF=id=>{const f=FX[id];if(!f)return;const P=(f.orderForms||[]).map(srcOf).filter(Boolean);if(!P.length)return;
+ OF={P,i:0,s:1,x:0,y:0,pt:new Map(),g:null,lt:0};
+ $('ofT').textContent=f.name+' 발주서';ofTr.innerHTML=P.map((u,n)=>`<div class="ofs"><img src="${esc(u)}" alt="${esc(f.name)} 발주서 ${n+1}" draggable="false"></div>`).join('');
+ ofGo(0);ofv.classList.add('on');document.body.style.overflow='hidden';$('ofX').focus()};
+const closeOF=()=>{if(!OF)return;ofv.classList.remove('on');document.body.style.overflow=$('ov').classList.contains('on')?'hidden':'';OF=null;ofTr.innerHTML=''};
+const ofDist=()=>{const [a,b]=[...OF.pt.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1};
+const ofZoomAt=(s,cx,cy)=>{const im=ofImg();if(!im)return;const r=im.getBoundingClientRect(),ox=r.left+r.width/2-OF.x,oy=r.top+r.height/2-OF.y;
+ const k=s/OF.s;OF.x=(OF.x-(cx-ox))*k+(cx-ox);OF.y=(OF.y-(cy-oy))*k+(cy-oy);OF.s=s;if(s<=1){OF.s=1;OF.x=OF.y=0}};
+ofSt.addEventListener('pointerdown',e=>{if(!OF||e.target.closest('button'))return;ofSt.setPointerCapture(e.pointerId);OF.pt.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(OF.pt.size===2){ofTrk(0);const [a,b]=[...OF.pt.values()];OF.g={t:'pinch',d:ofDist(),s:OF.s,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2}}
+ else if(OF.pt.size===1)OF.g={t:OF.s>1?'pan':'swipe',x0:e.clientX,y0:e.clientY,x:OF.x,y:OF.y,dx:0,dy:0}});
+ofSt.addEventListener('pointermove',e=>{if(!OF||!OF.pt.has(e.pointerId))return;OF.pt.set(e.pointerId,{x:e.clientX,y:e.clientY});const g=OF.g;if(!g)return;
+ if(g.t==='pinch'&&OF.pt.size===2){ofZoomAt(Math.min(5,Math.max(1,g.s*ofDist()/g.d)),g.cx,g.cy);ofApply(false)}
+ else if(g.t==='pan'){OF.x=g.x+e.clientX-g.x0;OF.y=g.y+e.clientY-g.y0;ofApply(false)}
+ else if(g.t==='swipe'){g.dx=e.clientX-g.x0;g.dy=e.clientY-g.y0;if(OF.P.length>1)ofTrk(g.dx)}});
+const ofUp=e=>{if(!OF||!OF.pt.has(e.pointerId))return;OF.pt.delete(e.pointerId);const g=OF.g;OF.g=null;if(!g)return;
+ if(g.t==='swipe'){if(Math.abs(g.dx)>50&&Math.abs(g.dx)>Math.abs(g.dy))return ofGo(OF.i+(g.dx<0?1:-1));ofTrk(0);
+  if(e.type==='pointerup'&&Math.abs(g.dx)<8&&Math.abs(g.dy)<8){const now=Date.now();if(now-OF.lt<300){OF.lt=0;ofZoomAt(2.5,e.clientX,e.clientY);ofApply(true)}else OF.lt=now}}
+ else if(g.t==='pan'&&e.type==='pointerup'&&Math.abs(e.clientX-g.x0)<8&&Math.abs(e.clientY-g.y0)<8){const now=Date.now();if(now-OF.lt<300){OF.lt=0;OF.s=1;OF.x=OF.y=0;ofApply(true)}else OF.lt=now}
+ else if(g.t==='pinch'){if(OF.s<1.05){OF.s=1;OF.x=OF.y=0;ofApply(true)}if(OF.pt.size===1){const [p]=[...OF.pt.values()];OF.g={t:OF.s>1?'pan':'none',x0:p.x,y0:p.y,x:OF.x,y:OF.y}}}};
+ofSt.addEventListener('pointerup',ofUp);ofSt.addEventListener('pointercancel',ofUp);
+ofSt.addEventListener('wheel',e=>{if(!OF)return;e.preventDefault();ofZoomAt(Math.min(5,Math.max(1,OF.s*(e.deltaY<0?1.2:1/1.2))),e.clientX,e.clientY);ofApply(true)},{passive:false});
+$('ofP').addEventListener('click',()=>OF&&ofGo(OF.i-1));$('ofNx').addEventListener('click',()=>OF&&ofGo(OF.i+1));$('ofX').addEventListener('click',closeOF);
+window.addEventListener('resize',()=>{if(OF)ofApply(false)});
+window.addEventListener('keydown',e=>{if(!OF)return;if(e.key==='Escape'){e.stopImmediatePropagation();closeOF()}else if(e.key==='ArrowLeft')ofGo(OF.i-1);else if(e.key==='ArrowRight')ofGo(OF.i+1)},true);
+window.addEventListener('hashchange',closeOF);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ofv]');if(b){e.preventDefault();openOF(b.dataset.ofv)}});
+
 /* ---------- 집기 전체 ---------- */
 const drawFx=()=>{const q=qFx.trim();const L=FL.filter(f=>(gSel==='전체'||grpOf(f)===gSel)&&(!q||(f.name+f.shop+f.spec).includes(q))),G=fxGroups(L);
- $('fxl').innerHTML=G.length?G.map(g=>`<div class="sech"><h2>${g.t}</h2><span class="cnt">${g.items.length}개</span></div>`+g.subs.map(([sh,I])=>(sh?`<div class="sub">${esc(sh)}<span class="cnt">${I.length}개</span><button class="pomk" type="button" data-pof="${esc(sh)}">발주서 만들기</button></div>`:'')+`<div class="fxl">${I.map(fxRow).join('')}</div>`).join('')).join(''):`<div class="empty">${IC('box')}찾는 집기가 없어요</div>`};
+ $('fxl').innerHTML=G.length?G.map(g=>`<div class="sech"><h2>${g.t}</h2><span class="cnt">${g.items.length}개</span></div>`+g.subs.map(([sh,I])=>(sh?`<div class="sub">${esc(sh)}<span class="cnt">${I.length}개</span></div>`:'')+`<div class="fxl">${I.map(fxRow).join('')}</div>`).join('')).join(''):`<div class="empty">${IC('box')}찾는 집기가 없어요</div>`};
 const fxRow=f=>{const ps=srcOf(f.photo),u=usedTitled(f.id);return `<div class="fr"><div class="th">${ps?`<img src="${esc(ps)}" alt="" loading="lazy">`:IC('box')}</div>
   <div><div class="no">No.${f.no} · ${esc(f.cat)}</div><div class="nm">${esc(f.name)}${f.spec?`<span>${esc(f.spec)}</span>`:''}</div></div>
   <div class="p">${f.price?won(f.price):'<span style="color:var(--sub);font-weight:500;font-size:12px">단가 확인 중</span>'}</div>
@@ -578,6 +587,9 @@ const acD=id=>{const d=drafts[keyOf('D',id)],i=DS.findIndex(x=>x.id===id);
 const acF=id=>{const f=drafts[keyOf('F',id)],u=usedBy(id);
  return `<div class="ah"><b>No.${f.no} ${esc(f.name||'(이름 없음)')}</b>${delBtn('F',id,u.length?`${u.length}개 연출에서 쓰는 중 · `:'')}</div>
  <div class="ab"><div class="fph">${srcOf(f.photo)?`<img src="${esc(srcOf(f.photo))}" alt="">`:''}${stor?`<label class="addf">${f.photo?'사진 바꾸기':'+ 집기 사진'}<input type="file" accept="image/*" data-k="F" data-id="${id}"></label>`:''}${f.photo?`<button class="btn dan" type="button" data-a="fpdel" data-k="F" data-id="${id}">사진 삭제</button>`:''}<span class="msg wait" id="pm-F-${id}"></span></div>
+ <div class="sec">발주서</div>
+ <div class="ofa">${(f.orderForms||[]).map((p,j)=>`<figure><img src="${esc(srcOf(p))}" alt="발주서 ${j+1}"><div><button class="btn" type="button" data-a="oup" data-k="F" data-id="${id}" data-j="${j}" aria-label="앞으로" ${j===0?'disabled':''}>◀</button><button class="btn dan" type="button" data-a="odel" data-k="F" data-id="${id}" data-j="${j}">삭제</button></div></figure>`).join('')}</div>
+ <div class="row">${stor?`<label class="addf">+ 발주서 이미지 추가<input type="file" accept="image/jpeg,image/png" multiple data-k="F" data-id="${id}" data-ofin="1"></label>`:''}<span class="msg wait" id="om-F-${id}"></span></div>
  <div class="g2">
   <label class="fld">집기명${inp('F',id,'name',f.name,'예: 체크천')}</label>
   <label class="fld">규격 / 모델${inp('F',id,'spec',f.spec,'예: 600×900')}</label>
@@ -626,10 +638,16 @@ const onClick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const 
  else if(a==='idel'){const f=d.items[j].f;d.items.splice(j,1);if(!d.items.some(i=>i.f===f))d.photos.forEach(p=>{if(p.pins)p.pins=p.pins.filter(q=>q.f!==f)})}
  else if(a==='iadd')d.items.push({f:'',q:1});
  else if(a==='fpdel')d.photo=null;
+ else if(a==='oup'&&j>0)[d.orderForms[j-1],d.orderForms[j]]=[d.orderForms[j],d.orderForms[j-1]];
+ else if(a==='odel')d.orderForms.splice(j,1);
  else return;dirty[dk]=true;drawAc(k,id)};
 const shrink=f=>new Promise(res=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const s=Math.min(1,1600/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);cv.toBlob(b=>res(b||f),'image/jpeg',.85)};im.onerror=()=>{URL.revokeObjectURL(u);res(f)};im.src=u});
 const upload=async b=>{const r=stor.ref(`vmd/photos/${Date.now()}_${Math.random().toString(36).slice(2,8)}.jpg`);await r.put(b,{contentType:b.type||'image/jpeg'});return r.getDownloadURL()};
 const onFile=async e=>{const t=e.target;if(t.type!=='file')return;const k=t.dataset.k,id=t.dataset.id,dk=keyOf(k,id),files=[...t.files];
+ if(t.dataset.ofin){const mm=()=>$('om-F-'+id);for(let i=0;i<files.length;i++){if(mm())mm().textContent=`발주서 올리는 중... (${i+1}/${files.length})`;
+  try{const url=await upload(await shrink(files[i]));const d=drafts[dk];(d.orderForms=d.orderForms||[]).push({url,cap:''});dirty[dk]=true;drawAc(k,id)}
+  catch(err){if(mm()){mm().className='msg err';mm().textContent='발주서를 올리지 못했어요. 다시 시도해 주세요.'}return}}
+  if(mm())mm().textContent='발주서를 올렸어요. 저장을 눌러 주세요.';return}
  for(let i=0;i<files.length;i++){const m=$('pm-'+k+'-'+id);if(m)m.textContent=`사진 올리는 중... (${i+1}/${files.length})`;
   try{const url=await upload(await shrink(files[i]));if(k==='D')drafts[dk].photos.push({url,cap:'강서점'});else drafts[dk].photo={url,cap:''};dirty[dk]=true;drawAc(k,id)}
   catch(err){const m2=$('pm-'+k+'-'+id);if(m2){m2.className='msg err';m2.textContent='사진을 올리지 못했어요. 다시 시도해 주세요.'}return}}
@@ -639,55 +657,6 @@ $('addD').addEventListener('click',async()=>{const order=DS.reduce((a,d)=>Math.m
  pinId=focusId=nid;try{await fdb.ref('vmd/displays/'+nid).set(cleanD({order,title:'',cats:[],items:[{f:'',q:1}]}))}catch(e){pinId=focusId=''}});
 $('addF').addEventListener('click',async()=>{const no=FL.reduce((a,f)=>Math.max(a,f.no),0)+1;
  try{await fdb.ref('vmd/fixtures/f'+Date.now().toString(36)).set(cleanF({no,name:'새 집기',cat:'공통'}));setTimeout(()=>{const l=$('alistF').lastElementChild;if(l)l.scrollIntoView({behavior:'smooth',block:'start'})},400)}catch(e){}});
-
-/* ---------- 발주서 (업체 발주 집기만, DB 저장 없음 · 발신 정보는 이 브라우저에만 저장) ---------- */
-let curD=null,PO=null;
-const shopKey=f=>f.shop.trim()||'업체 미정';
-const vendorsOf=fs=>{const m=new Map();fs.forEach(f=>{const k=shopKey(f);if(!m.has(k))m.set(k,[]);if(!m.get(k).includes(f))m.get(k).push(f)});return [...m]};
-const PO_KEY='vmd-po-sender';
-const poLoad=()=>{try{return JSON.parse(localStorage.getItem(PO_KEY))||{}}catch(e){return {}}};
-const poSave=()=>{try{const o={};document.querySelectorAll('#poSheet [data-snd]').forEach(x=>o[x.dataset.snd]=x.value);localStorage.setItem(PO_KEY,JSON.stringify(o))}catch(e){}};
-const ymd=t=>`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
-const openPO=({shop,d})=>{const vend=FL.filter(f=>f.how==='업체 발주'&&shopKey(f)===shop);let rows;
- if(d){const q={};lines(d).filter(i=>i.fx.how==='업체 발주'&&shopKey(i.fx)===shop).forEach(i=>{q[i.f]=(q[i.f]||0)+(i.q||1)});rows=Object.keys(q).map(f=>({f,base:q[f],on:true}))}
- else rows=vend.map(f=>({f:f.id,base:1,on:false}));
- if(!rows.length)return;
- const fxs=rows.map(r=>FX[r.f]),tel=(fxs.find(f=>f.tel)||vend.find(f=>f.tel)||{}).tel||'',days=Math.max(0,...fxs.map(f=>f.days||0)),due=new Date();due.setDate(due.getDate()+days);
- PO={shop,tel,rows,sets:1,title:d?d.title:'집기 전체'};const S=poLoad(),v=k=>esc(S[k]||''),pick=!d;
- $('poSheet').innerHTML=`<div class="podate">작성일 ${ymd(new Date())}</div><h1>발 주 서</h1>
- <div class="poinfo"><section><h2>수신</h2><dl><dt>업체명</dt><dd><b>${esc(shop)}</b></dd><dt>연락처</dt><dd>${esc(tel)||'-'}</dd></dl></section>
- <section><h2>발신</h2><dl><dt>지점</dt><dd style="display:flex;align-items:center;gap:4px;white-space:nowrap">킴스클럽 <input data-snd="store" value="${v('store')}" placeholder="○○" aria-label="지점명" style="width:5em;min-width:3em;field-sizing:content">점</dd>
-  <dt>담당자</dt><dd><input data-snd="name" value="${v('name')}" placeholder="이름" aria-label="담당자 이름"></dd>
-  <dt>연락처</dt><dd><input data-snd="tel" value="${v('tel')}" placeholder="010-0000-0000" inputmode="tel" aria-label="담당자 연락처"></dd>
-  <dt>받을 주소</dt><dd><input data-snd="addr" value="${v('addr')}" placeholder="받을 주소" aria-label="받을 주소"></dd></dl></section></div>
- <div class="porow"><label>입고 희망일 <input type="date" id="poDue" value="${ymd(due)}"></label><label>세트 수 <input type="number" id="poSets" value="1" min="1" inputmode="numeric"></label>${pick?'<span class="po-np" style="font-size:12px;color:#777">발주할 집기를 체크하고 수량을 넣어 주세요</span>':''}</div>
- <table class="potbl"><thead><tr><th class="c po-np">선택</th><th class="c">No</th><th>집기명</th><th>규격</th><th class="r">수량</th><th class="r">단가</th><th class="r">금액</th></tr></thead>
- <tbody>${rows.map((r,n)=>{const f=FX[r.f];return `<tr data-r="${n}"><td class="c po-np"><input type="checkbox" data-on="${n}" ${r.on?'checked':''} aria-label="${esc(f.name)} 선택" style="width:auto"></td><td class="c" data-no></td><td>${esc(f.name)}</td><td>${esc(f.spec)}</td><td class="r"><input data-q="${n}" value="${r.base}" inputmode="numeric" aria-label="${esc(f.name)} 수량"></td><td class="r">${f.price?won(f.price):'확인 중'}</td><td class="r" data-amt></td></tr>`}).join('')}</tbody>
- <tfoot><tr><td class="po-np"></td><td colspan="5" class="r">합계 (부가세·운임비 별도)</td><td class="r" id="poTot"></td></tr></tfoot></table>
- <div class="ponote"><b>비고</b>${esc(PAY['업체 발주']?.name||'세금계산서 발행 요청')} / 운임비 별도<textarea id="poMemo" placeholder="추가 메모"></textarea></div>
- <div class="pofoot">VMD 연출 발주 가이드 · ${esc(PO.title)}</div>`;
- const c=$('poCall');c.hidden=!tel;c.href='tel:'+tel.replace(/[^0-9+]/g,'');$('poMsg').textContent='';
- updPO();$('po').hidden=false;$('po').scrollTop=0;document.body.style.overflow='hidden'};
-const poQ=r=>Math.max(0,Math.round(r.base*PO.sets));
-const updPO=()=>{let no=0,tot=0,unk=false;PO.rows.forEach((r,n)=>{const tr=document.querySelector(`#poSheet tr[data-r="${n}"]`),f=FX[r.f],q=poQ(r);tr.classList.toggle('off',!r.on);
-  tr.querySelector('[data-no]').textContent=r.on?++no:'';const a=f.price&&q?f.price*q:0;tr.querySelector('[data-amt]').textContent=r.on?(a?won(a):f.price?'-':'확인 중'):'';if(r.on){tot+=a;if(!f.price)unk=true}});
- $('poTot').textContent=(tot?won(tot):'-')+(unk?' (확인 중 제외)':'')};
-const closePO=()=>{$('po').hidden=true;PO=null;document.body.style.overflow=$('ov').classList.contains('on')?'hidden':''};
-$('poSheet').addEventListener('input',e=>{const t=e.target;if(!PO)return;
- if(t.dataset.snd!=null)return poSave();
- if(t.id==='poSets'){PO.sets=Math.max(1,Number(t.value)||1);PO.rows.forEach((r,n)=>{document.querySelector(`#poSheet [data-q="${n}"]`).value=poQ(r)});return updPO()}
- if(t.dataset.q!=null){const r=PO.rows[+t.dataset.q],q=Number(String(t.value).replace(/[^0-9]/g,''))||0;r.base=q/PO.sets;if(q&&!r.on){r.on=true;document.querySelector(`#poSheet [data-on="${t.dataset.q}"]`).checked=true}return updPO()}});
-$('poSheet').addEventListener('change',e=>{const t=e.target;if(PO&&t.dataset.on!=null){PO.rows[+t.dataset.on].on=t.checked;updPO()}});
-const poText=()=>{const g=k=>(document.querySelector(`#poSheet [data-snd="${k}"]`)||{}).value?.trim()||'',due=$('poDue').value,memo=$('poMemo').value.trim();
- const items=PO.rows.filter(r=>r.on).map((r,n)=>`${n+1}. ${FX[r.f].name}${FX[r.f].spec?' ('+FX[r.f].spec+')':''} ${poQ(r)}개`);
- return [`[발주] 킴스클럽 ${g('store')||'○○'}점`,`수신: ${PO.shop}`,...items,due?`입고 희망일: ${+due.slice(5,7)}/${+due.slice(8,10)}`:'',g('addr')?`받을 주소: ${g('addr')}`:'',g('name')||g('tel')?`담당자: ${[g('name'),g('tel')].filter(Boolean).join(' ')}`:'',`${PAY['업체 발주']?.name||'세금계산서 발행 요청'}드립니다. (운임비 별도)`,memo].filter(Boolean).join('\n')};
-$('poCopy').addEventListener('click',async()=>{if(!PO)return;const m=$('poMsg');if(!PO.rows.some(r=>r.on)){m.className='msg err';m.textContent='발주할 집기를 체크해 주세요';return}
- const t=poText();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(e2){}ta.remove()}
- m.className='msg '+(ok?'ok':'err');m.textContent=ok?'복사했어요. 문자·카톡에 붙여넣어 주세요.':'복사하지 못했어요.'});
-$('poPrint').addEventListener('click',()=>{if(PO&&!PO.rows.some(r=>r.on)){$('poMsg').className='msg err';$('poMsg').textContent='발주할 집기를 체크해 주세요';return}window.print()});
-$('poX').addEventListener('click',closePO);
-window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('po').hidden){e.stopImmediatePropagation();closePO()}},true);
-$('fxl').addEventListener('click',e=>{const b=e.target.closest('[data-pof]');if(b)openPO({shop:b.dataset.pof})});
 
 /* ---------- 관리자: 사진 번호 핀 편집 ---------- */
 let PE=null,drag=null;
