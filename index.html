@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VMD 연출 발주 가이드</title>
+<meta name="description" content="매장 VMD 연출(매대)별로 강서점 사진, 필요한 집기, 수량, 금액, 발주 시점을 보여주고, 집기마다 구매 방식과 업체 연락처·구매 링크를 정리한 발주 가이드. 매장 점검 체크리스트 앱과 같은 흰 바탕·초록 포인트 화면에서 카드를 눌러 상세 팝업을 보고, 집기 전체 목록과 발주 방법을 확인하며 엑셀로 내려받는다. 편집 권한이 있으면 관리자 모드에서 연출과 집기를 등록·수정한다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* VOICE: 매장 점검 체크리스트 앱과 한 가족 — 현장 직원이 휴대폰으로 보는 담백한 업무 화면
+   IDEA: 체크리스트 앱의 「매장 가이드 보기」 화면 문법(밑줄 탭·검색창·검정 칩·카드·상세 팝업)
+   PICTURE: 강서점 연출 사진 카드 그리드
+   COLOUR/TYPE: 흰 바탕, 잉크 #111, 킴스 그린 #006341, 회색 #F2F2F2 / Pretendard, 자간 -0.02~-0.04em
+   LAYOUT: 흰 헤더(제목·관리자 모드) → 홈 카드 → 목록(탭·검색·칩·카드) → 상세 팝업, 모바일 하단 내비 */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111214);--card:light-dark(#fff,#1b1d20);--ink:light-dark(#111,#f1f1f1);--sub:light-dark(#8a8a8a,#a0a3a8);--line:light-dark(#e5e7eb,#2c2f34);--fill:light-dark(#f2f2f2,#23262b);--soft:light-dark(#f5f5f5,#202327);--g:light-dark(#006341,#3fbf8a);--gbg:light-dark(rgba(0,99,65,.08),rgba(63,191,138,.14));--red:light-dark(#dc2626,#ff8a80);--pill:light-dark(#000,#f1f1f1);--pillt:light-dark(#eaeaea,#111)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Pretendard,"Noto Sans KR",system-ui,sans-serif;letter-spacing:-.02em;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{letter-spacing:-.04em;margin:0}
+button,select,input{font:inherit;letter-spacing:inherit}button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.px{padding-left:16px;padding-right:16px}@media(min-width:768px){.px{padding-left:50px;padding-right:50px}}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+.no-sb{scrollbar-width:none}.no-sb::-webkit-scrollbar{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-check" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></symbol>
+ <symbol id="i-list" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></symbol>
+ <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+ <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
+ <symbol id="i-rot" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+ <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
+ <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
+ <symbol id="i-dl" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+ <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></symbol>
+</svg>
+
+<!-- ===== 헤더 ===== -->
+<style>
+.hd{position:sticky;top:0;z-index:40;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.hd .in{display:flex;align-items:center;justify-content:space-between;height:60px}
+@media(min-width:768px){.hd .in{height:85px}}
+.brand{display:flex;align-items:baseline;gap:8px;text-decoration:none;color:var(--ink)}
+.brand b{font-size:17px;font-weight:800;letter-spacing:-.04em}@media(min-width:768px){.brand b{font-size:22px}}
+.brand span{font-size:12px;font-weight:600;color:var(--g)}@media(max-width:420px){.brand span{display:none}}
+.pillbtn{display:inline-flex;align-items:center;justify-content:center;font-weight:600;color:var(--pillt);background:var(--pill);border:0;border-radius:100px;padding:8px 18px;font-size:13px;letter-spacing:-.03em;text-decoration:none;white-space:nowrap;transition:transform .1s}
+.pillbtn:active{transform:scale(.95)}
+@media(min-width:768px){.pillbtn{font-size:16px;padding:11px 31px}}
+.pillbtn.adm-on{background:var(--g);color:#fff}
+</style>
+<header class="hd"><div class="in px">
+ <a class="brand" href="#home"><b>VMD 연출 발주 가이드</b><span>강서점 모델점 기준</span></a>
+ <a class="pillbtn" id="admBtn" href="#admin" hidden>관리자 모드</a>
+</div></header>
+<div class="px" id="status" style="padding-top:60px;padding-bottom:60px;text-align:center;color:var(--sub)">불러오는 중...</div>
+
+<!-- ===== 홈 ===== -->
+<style>
+.view{display:none}
+#v-home{min-height:calc(100vh - 140px);display:none;flex-direction:column;align-items:center;justify-content:center;padding:40px 16px 100px}
+@media(min-width:768px){#v-home{padding-bottom:40px}}
+.hero{text-align:center;margin-bottom:32px}@media(min-width:768px){.hero{margin-bottom:45px}}
+.hero h1{font-size:32px;line-height:40px;font-weight:700;color:var(--ink)}@media(min-width:768px){.hero h1{font-size:45px;line-height:54px}}
+.hero h1 em{font-style:normal;color:var(--g)}
+.hero p{margin:8px 0 0;font-size:15px;font-weight:500;color:var(--sub)}@media(min-width:768px){.hero p{font-size:22px}}
+.hcards{display:flex;gap:15px;width:100%;max-width:410px;margin-bottom:20px}
+.hc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;height:170px;border-radius:20px;padding:13px 16px;text-decoration:none;text-align:center;transition:transform .1s}
+.hc:active{transform:scale(.97)}
+@media(min-width:768px){.hc{height:198px}}
+.hc .ico{width:34px;height:34px}
+.hc b{display:block;font-size:20px;line-height:26px;font-weight:700;letter-spacing:-.04em}@media(min-width:768px){.hc b{font-size:24px;line-height:30px}}
+.hc small{display:block;font-size:13px;font-weight:500;margin-top:3px}@media(min-width:768px){.hc small{font-size:15px}}
+.hc.green{background:#006341;color:#fff}
+.hc.white{background:var(--card);color:var(--g);filter:drop-shadow(0 0 6px rgba(0,0,0,.25))}.hc.white small{color:var(--ink)}
+.wide{display:flex;align-items:center;justify-content:center;width:100%;max-width:410px;height:56px;border-radius:15px;font-size:19px;font-weight:600;letter-spacing:-.04em;text-decoration:none;border:0;margin-bottom:12px;transition:transform .1s}
+.wide:active{transform:scale(.98)}
+@media(min-width:768px){.wide{height:63px;font-size:22px}}
+.wide.g{background:#006341;color:#fff}.wide.gr{background:light-dark(#eaeaea,#2a2d31);color:var(--ink)}
+.foot{text-align:center;font-size:12px;color:var(--sub);padding:24px 0 90px}@media(min-width:768px){.foot{padding-bottom:24px}}
+</style>
+<section class="view" id="v-home">
+ <div class="hero"><h1>VMD 연출 <em>발주 가이드</em></h1><p>강서점 연출 그대로 · 필요한 집기 · 발주 방법</p></div>
+ <div class="hcards">
+  <a class="hc green" href="#list"><svg class="ico"><use href="#i-check"/></svg><span><b>연출별 보기</b><small>매대 사진으로 고르기</small></span></a>
+  <a class="hc white" href="#fixtures"><svg class="ico"><use href="#i-list"/></svg><span><b>집기 전체</b><small>구매처 · 단가 · 연락처</small></span></a>
+ </div>
+ <a class="wide gr" href="#howto">발주 방법 보기</a>
+</section>
+
+<!-- ===== 목록 공통 상단(탭·검색·칩) ===== -->
+<style>
+.fh{position:sticky;top:60px;z-index:30;background:var(--card);border-bottom:1px solid light-dark(#f0f0f0,#2a2d31)}
+@media(min-width:768px){.fh{top:85px}}
+.tabs{display:flex;border-bottom:1px solid light-dark(#f3f4f6,#2a2d31);overflow-x:auto}
+.tabs a{flex:none;padding:14px 20px;font-size:15px;font-weight:500;color:var(--sub);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs a[aria-current=page]{border-color:var(--ink);color:var(--ink);font-weight:700}
+.tabs .sp{flex:1}
+.dlb{flex:none;display:inline-flex;align-items:center;gap:6px;align-self:center;margin-left:8px;padding:7px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;font-weight:700}
+.dlb .ico{width:15px;height:15px}@media(max-width:480px){.dlb span{display:none}.dlb{padding:7px 10px}}
+.srch{display:flex;align-items:center;gap:8px;border-radius:12px;padding:10px 12px;background:var(--fill);margin-top:12px}
+.srch .ico{width:16px;height:16px;color:#999}
+.srch input{flex:1;border:0;background:transparent;outline:none;font-size:15px;color:var(--ink)}
+.srch button{border:0;background:none;padding:0;color:#aaa;display:flex}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-top:10px;padding-bottom:12px}
+.chip{flex:none;padding:6px 16px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:-.01em;background:var(--card);color:light-dark(#555,#ccc);border:1.5px solid light-dark(#ddd,#3a3d42)}
+.chip[aria-pressed=true]{background:light-dark(#111,#f1f1f1);color:light-dark(#fff,#111);border-color:light-dark(#111,#f1f1f1)}
+</style>
+<div class="fh view" id="fh"><nav class="tabs px no-sb" id="tabs"></nav><div class="px" id="fhx"></div></div>
+
+<!-- ===== 연출 목록 ===== -->
+<style>
+.cont{padding-top:14px;padding-bottom:100px}@media(min-width:768px){.cont{padding-bottom:48px}}
+.sech{display:flex;align-items:center;gap:8px;margin:6px 0 12px}
+.sech h2{font-size:15px;font-weight:700;letter-spacing:-.03em}
+.cnt{font-size:11px;font-weight:500;padding:2px 8px;border-radius:999px;background:light-dark(#f0f0f0,#2a2d31);color:light-dark(#666,#bbb)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:26px}
+@media(min-width:768px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:1100px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.gc{display:block;border-radius:12px;overflow:hidden;background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.08);border:1px solid light-dark(#efefef,#2a2d31);text-decoration:none;color:inherit;transition:transform .1s}
+.gc:active{transform:scale(.98)}
+.gc .pi{padding:10px 10px 0}
+.gc .im{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;border:1.5px solid light-dark(#d1d5db,#3a3d42);background:var(--card);display:grid;place-items:center}
+.gc .im img{width:100%;height:100%;object-fit:cover;display:block}
+.gc .im .ico{width:30px;height:30px;color:rgba(0,99,65,.2)}
+.gc .im .n{position:absolute;top:6px;right:6px;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700;background:rgba(0,0,0,.48);color:#fff}
+.gc .tx{padding:8px 10px 10px;display:flex;flex-direction:column;gap:4px}
+.bk{display:inline-flex;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;background:light-dark(#000,#f1f1f1);color:light-dark(#fff,#111);margin-right:3px}
+.gc h3{font-size:14px;font-weight:700;line-height:1.35;letter-spacing:-.02em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gc .mt{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc .pr{font-size:14px;font-weight:800;color:var(--g);font-variant-numeric:tabular-nums}
+.gc .pr small{font-size:11px;font-weight:500;color:var(--sub);margin-left:3px}
+.empty{display:flex;flex-direction:column;align-items:center;gap:12px;padding:70px 0;color:#aaa;font-size:14px}
+.empty .ico{width:48px;height:48px;color:light-dark(#e0e0e0,#3a3d42)}
+</style>
+<section class="view px cont" id="v-list"></section>
+
+<!-- ===== 집기 전체 ===== -->
+<style>
+.fxl{display:flex;flex-direction:column;gap:10px}
+.fr{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:4px 12px;align-items:start;border-radius:16px;border:1px solid var(--line);background:var(--card);padding:12px}
+.fr .th{width:64px;height:64px;border-radius:10px;background:var(--soft);overflow:hidden;display:grid;place-items:center;grid-row:span 3}
+.fr .th img{width:100%;height:100%;object-fit:cover}.fr .th .ico{color:light-dark(#d1d5db,#3a3d42)}
+.fr .no{font-size:11px;font-weight:700;color:var(--sub)}
+.fr .nm{font-size:15px;font-weight:700;line-height:1.35}.fr .nm span{display:block;font-size:12px;font-weight:400;color:var(--sub)}
+.fr .p{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.fr .acts,.fr .uses{grid-column:2/4}
+.uses{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;align-items:center;color:var(--sub)}
+.uses a{padding:3px 10px;border-radius:999px;background:var(--gbg);color:var(--g);font-weight:600;text-decoration:none}
+.acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--sub);margin-top:4px}
+.how{display:inline-flex;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;color:#fff}
+.h-사입{background:#006341}.h-업체{background:#111}.h-본부{background:#6b7280}.h-x{background:light-dark(#d1d5db,#4b4f55);color:light-dark(#555,#ddd)}
+.buy{display:inline-flex;align-items:center;min-height:34px;padding:0 14px;border-radius:999px;background:#006341;color:#fff;text-decoration:none;font-weight:700;font-size:13px}
+.tel{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:13px;white-space:nowrap}
+.tel .ico{width:14px;height:14px}
+</style>
+<section class="view px cont" id="v-fx"><div class="fxl" id="fxl"></div></section>
+
+<!-- ===== 발주 방법 ===== -->
+<style>
+.hw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.hw article{border-radius:16px;border:1px solid var(--line);background:var(--card);padding:18px}
+.hw h3{font-size:18px;font-weight:800;margin:10px 0 12px}
+.step{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-size:14px;line-height:1.45}
+.step i{font-style:normal;flex:none;width:20px;height:20px;border-radius:50%;background:var(--gbg);color:var(--g);font-size:10px;font-weight:900;display:grid;place-items:center;margin-top:1px}
+.mbox{margin-top:12px;background:var(--soft);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.55}
+.mbox b{display:block;font-size:11px;color:var(--sub);margin-bottom:4px}
+.tip{margin:10px 0 0;font-size:12px;color:var(--sub)}
+</style>
+<section class="view px cont" id="v-howto"><div class="hw">
+ <article><span class="how h-사입">사입</span><h3>지점에서 직접 구매</h3><div class="step"><i>1</i>연출 상세에서 <b>구매하러 가기</b>를 눌러요</div><div class="step"><i>2</i>필요한 수량만큼 지점에서 바로 구매해요</div><p class="tip">링크가 열리지 않으면 주소를 복사해 인터넷 창(크롬 등)에 붙여넣어 주세요.</p></article>
+ <article><span class="how h-업체">업체 발주</span><h3>업체 담당자에게 주문</h3><div class="step"><i>1</i>연출 상세에 나온 담당자 번호로 연락해요</div><div class="step"><i>2</i>아래 내용을 그대로 전달해요</div><div class="mbox"><b>전달 문구</b>킴스클럽 ○○점입니다. [집기명] [수량]개 주문 부탁드립니다. 받을 주소: ○○ / 담당자: ○○ (연락처)</div><p class="tip">운임비는 별도예요. 소요기간을 보고 미리 주문해 주세요.</p></article>
+ <article><span class="how h-본부">본부 일괄</span><h3>본부 VMD에 요청</h3><div class="step"><i>1</i>해외소싱 등 지점이 직접 살 수 없는 집기예요</div><div class="step"><i>2</i>필요한 집기와 수량을 본부 VMD에 요청해요</div><p class="tip">본부에서 모아서 한 번에 발주해요.</p></article>
+</div></section>
+
+<!-- ===== 상세 팝업 ===== -->
+<style>
+.ov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px}
+.ov.on{display:flex}
+.md{width:100%;max-width:640px;max-height:90vh;background:var(--card);border-radius:24px;display:flex;flex-direction:column;overflow:hidden}
+.mdh{display:flex;align-items:center;justify-content:space-between;padding:20px 20px 0}
+.mdh .x{border:0;background:none;color:#9ca3af;display:flex;padding:4px}
+.mdb{overflow-y:auto;padding-bottom:28px}
+.mdb h2{font-size:22px;font-weight:900;line-height:1.25;padding:14px 20px 0}
+.mt2{padding:8px 20px 14px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:light-dark(#374151,#ddd)}
+.mt2 span{padding:2px 10px;border-radius:999px;font-weight:500;font-size:12px;background:light-dark(#f0f0f0,#2a2d31);color:light-dark(#444,#ccc)}
+.car{margin:0 16px;position:relative;border-radius:16px;overflow:hidden;border:1.5px solid rgba(0,0,0,.08);background:var(--card)}
+.car .tr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
+.car figure{flex:0 0 100%;margin:0;scroll-snap-align:start;position:relative;display:grid;place-items:center;max-height:440px;aspect-ratio:4/3}
+.car img{width:100%;height:100%;object-fit:contain;cursor:zoom-in}
+.car figcaption{position:absolute;left:10px;top:10px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.48);color:#fff}
+.car .ar{position:absolute;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.85);box-shadow:0 1px 4px rgba(0,0,0,.2);display:grid;place-items:center;color:#4b5563}
+.car .ar .ico{width:16px;height:16px}.car .l{left:12px}.car .r{right:12px}
+.dots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:6px}
+.dots i{width:6px;height:6px;border-radius:50%;background:rgba(0,0,0,.25)}.dots i.on{background:#000}
+.nophoto{margin:0 16px;aspect-ratio:16/9;border-radius:16px;border:1.5px dashed var(--line);display:grid;place-items:center;color:#aaa;font-size:13px}
+.boxes{padding:16px 20px 0;display:flex;flex-direction:column;gap:12px}
+.ib{border-radius:12px;padding:13px 16px;background:var(--soft)}
+.ib>b{display:block;font-size:11px;font-weight:700;color:#9ca3af;margin-bottom:6px}
+.ib p{margin:0;font-size:14px;line-height:1.5}
+.ib.lead{background:var(--gbg)}.ib.lead>b{color:var(--g)}.ib.lead p{font-weight:700}.ib.lead small{display:block;font-weight:400;font-size:12px;color:var(--sub);margin-top:2px}
+.ib .red{color:var(--red);font-weight:600}
+.its{list-style:none;margin:0;padding:0}
+.its li{display:grid;grid-template-columns:20px 48px minmax(0,1fr) auto;gap:2px 10px;align-items:start;padding:12px 0;border-top:1px solid light-dark(#e8e8e8,#2c2f34)}
+.its li:first-child{border-top:0;padding-top:4px}
+.its .nb{width:20px;height:20px;border-radius:50%;background:#006341;color:#fff;font-size:10px;font-weight:900;display:grid;place-items:center;margin-top:2px}
+.its .th{width:48px;height:48px;border-radius:8px;background:var(--card);overflow:hidden;display:grid;place-items:center;grid-row:span 2;border:1px solid var(--line)}
+.its .th img{width:100%;height:100%;object-fit:cover}.its .th .ico{width:18px;height:18px;color:light-dark(#d1d5db,#3a3d42)}
+.its .nm{font-size:14px;font-weight:700;line-height:1.35}.its .nm span{display:block;font-weight:400;font-size:12px;color:var(--sub)}
+.its .am{text-align:right;white-space:nowrap;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}.its .am span{display:block;font-size:11px;font-weight:400;color:var(--sub)}
+.its .acts{grid-column:3/5;margin-top:6px}
+.tot{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);padding:12px 0 0;margin-top:4px}
+.tot span{font-size:12px;color:var(--sub)}.tot b{font-size:22px;font-weight:900;color:var(--g);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lb{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.92);display:none;place-items:center;padding:16px}
+.lb.on{display:grid}.lb img{max-width:100%;max-height:88vh;object-fit:contain}
+.lb button{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#000;display:grid;place-items:center}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="연출 상세"><div class="md" id="md"></div></div>
+<div class="lb" id="lb" role="dialog" aria-label="사진 크게 보기"><img id="lbImg" alt=""><button type="button" id="lbX" aria-label="닫기"><svg class="ico"><use href="#i-x"/></svg></button></div>
+
+<!-- ===== 관리자 ===== -->
+<style>
+.atop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:4px 0 14px}
+.atop p{margin:0;font-size:13px;color:var(--sub);max-width:640px}
+.alist{display:flex;flex-direction:column;gap:14px}
+.ac{border-radius:16px;border:1px solid var(--line);background:var(--card);overflow:hidden}
+.ac.dirty{border-color:#f59e0b;box-shadow:0 0 0 2px rgba(245,158,11,.25)}
+.ah{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:12px 16px;border-bottom:1px solid light-dark(#f3f4f6,#2a2d31)}
+.ah b{flex:1 1 180px;font-size:16px;font-weight:800}
+.ab{padding:16px;display:flex;flex-direction:column;gap:14px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px 14px}
+.fld{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:var(--sub)}
+.fld.w{grid-column:1/-1}
+.admin-v input:not([type=file]),.admin-v select{width:100%;min-height:42px;border:0;border-radius:12px;background:var(--fill);color:var(--ink);padding:0 12px;font-size:16px;font-weight:400;outline:none}
+.admin-v input::placeholder{color:#aaa}
+.admin-v input:focus,.admin-v select:focus{box-shadow:0 0 0 2px var(--g)}
+.sec{font-size:14px;font-weight:800;margin-top:2px}
+.btn{min-height:38px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;font-weight:700;flex:none}
+.btn.pri{background:#006341;border-color:#006341;color:#fff;min-height:44px;padding:0 22px;font-size:14px}
+.btn.dk{background:light-dark(#111,#f1f1f1);border-color:light-dark(#111,#f1f1f1);color:light-dark(#fff,#111)}
+.btn.dan{color:var(--red)}
+.btn:disabled{opacity:.35}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>img{width:72px;height:54px;object-fit:cover;border-radius:8px;flex:none;background:var(--soft)}
+.admin-v .row input:not([type=file]){flex:1 1 160px;width:auto}
+.addf{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:12px;border:1.5px dashed var(--g);color:var(--g);font-weight:700;font-size:14px;cursor:pointer;position:relative}
+.addf input{position:absolute;opacity:0;width:1px;height:1px}
+.irow{display:grid;grid-template-columns:minmax(0,1fr) 84px auto;gap:6px;align-items:center}
+.save{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid light-dark(#f3f4f6,#2a2d31);padding-top:12px}
+.msg{font-size:13px;font-weight:600}.msg.ok{color:var(--g)}.msg.err{color:var(--red)}.msg.wait{color:#d97706}
+.cf{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:600}
+.fph{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.fph>img{width:84px;height:84px;object-fit:cover;border-radius:12px;background:var(--soft)}
+.used{font-size:12px;color:var(--sub)}
+</style>
+<section class="view px cont admin-v" id="v-admin"><div class="atop"><p>연출을 고치고 <b>저장</b>을 누르면 지점 화면에 바로 반영돼요. 집기는 「집기 관리」에 먼저 등록한 뒤 골라 넣어요.</p><button class="btn pri" type="button" id="addD">+ 새 연출 추가</button></div><div class="alist" id="alistD"></div></section>
+<section class="view px cont admin-v" id="v-adminfx"><div class="atop"><p>집기 1개 = 카드 1장. 여기서 고치면 이 집기를 쓰는 모든 연출에 반영돼요. 구매 링크는 https:// 로 시작해야 버튼이 생겨요.</p><button class="btn pri" type="button" id="addF">+ 새 집기 등록</button></div><div class="alist" id="alistF"></div></section>
+
+<!-- ===== 모바일 하단 내비 ===== -->
+<style>
+.bn{position:fixed;left:0;right:0;bottom:0;z-index:50;height:56px;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -1px 6px rgba(0,0,0,.07);display:flex;align-items:center;justify-content:space-around}
+@media(min-width:768px){.bn{display:none}}
+.bn button{width:56px;height:56px;border:0;background:none;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#4b5563}
+.bn button:active{background:var(--fill)}
+.bn .ico{width:22px;height:22px}
+.bn span{font-size:10px;color:#6b7280}
+.bn button:disabled{opacity:.3}
+</style>
+<p class="foot">© 2026, 킴스클럽 VMD</p>
+<nav class="bn" aria-label="하단 메뉴">
+ <button type="button" id="nb-back" aria-label="뒤로 가기"><svg class="ico"><use href="#i-left"/></svg><span>뒤로</span></button>
+ <button type="button" id="nb-fwd" aria-label="앞으로 가기"><svg class="ico"><use href="#i-right"/></svg><span>앞으로</span></button>
+ <button type="button" id="nb-home" aria-label="홈으로"><svg class="ico"><use href="#i-home"/></svg><span>홈</span></button>
+ <button type="button" id="nb-re" aria-label="새로고침"><svg class="ico"><use href="#i-rot"/></svg><span>새로고침</span></button>
+</nav>
+
+<script src="data.js"></script>
+<script>
+{
+const CATS=['농산','수산','축산','공산','공통'];const HOWS=['사입','업체 발주','본부 일괄'];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>Number(n).toLocaleString('ko-KR')+'원';
+const okLink=u=>typeof u==='string'&&/^https:\/\//.test(u.trim());
+const srcOf=p=>!p?'':p.id?'/_blob/'+encodeURIComponent(p.id):(typeof p.src==='string'&&/^img\/[\w-]+\.(jpg|png)$/.test(p.src)?p.src:'');
+const num=v=>{const n=Number(String(v??'').replace(/[^0-9.]/g,''));return n>0?n:null};
+const ph=p=>p&&(typeof p.id==='string'||srcOf(p))?(p.id?{id:p.id,cap:String(p.cap||'')}:{src:p.src,cap:String(p.cap||'')}):null;
+const cleanF=d=>({no:Number(d.no)||0,name:String(d.name||''),spec:String(d.spec||''),cat:CATS.includes(d.cat)?d.cat:'공통',how:HOWS.includes(d.how)?d.how:'',shop:String(d.shop||''),tel:String(d.tel||''),link:String(d.link||'').trim(),price:num(d.price),moq:num(d.moq),days:num(d.days),note:String(d.note||''),photo:ph(d.photo)});
+const cleanD=d=>({order:Number(d.order)||0,cats:(Array.isArray(d.cats)?d.cats:[]).filter(c=>CATS.includes(c)),title:String(d.title||''),method:String(d.method||''),place:String(d.place||''),point:String(d.point||''),note:String(d.note||''),
+ photos:(Array.isArray(d.photos)?d.photos:[]).map(ph).filter(Boolean),items:(Array.isArray(d.items)?d.items:[]).filter(i=>i&&typeof i.f==='string').map(i=>({f:i.f,q:num(i.q)}))});
+const IC=(n,c='')=>`<svg class="ico ${c}"><use href="#i-${n}"/></svg>`;
+let FX={},FL=[],DS=[],db=null,assets=null,canEdit=false,ready=false,catSel='전체',qList='',qFx='';
+const drafts={},dirty={},confirmDel={};
+
+const lines=d=>d.items.map(i=>({...i,fx:FX[i.f]})).filter(i=>i.fx);
+const total=d=>lines(d).reduce((a,i)=>a+(i.fx.price&&i.q?i.fx.price*i.q:0),0);
+const missing=d=>lines(d).some(i=>!i.fx.price||!i.q);
+const lead=d=>{const L=lines(d);return{max:Math.max(0,...L.map(i=>i.fx.days||0)),unk:L.some(i=>!i.fx.days&&i.fx.how!=='사입')}};
+const usedBy=fid=>DS.filter(d=>d.items.some(i=>i.f===fid));
+const howCls=h=>h==='사입'?'h-사입':h==='업체 발주'?'h-업체':h==='본부 일괄'?'h-본부':'h-x';
+const acts=f=>`<span class="how ${howCls(f.how)}">${esc(f.how||'구매 방식 확인 중')}</span>${f.shop?`<span>${esc(f.shop)}</span>`:''}${okLink(f.link)?`<a class="buy" href="${esc(f.link)}" target="_blank" rel="noopener">구매하러 가기</a>`:''}${f.tel?`<a class="tel" href="tel:${esc(f.tel.replace(/[^0-9+]/g,''))}">${IC('phone')}${esc(f.tel)}</a>`:''}${f.how==='본부 일괄'?'<span>본부 VMD에 요청</span>':''}${f.days?`<span>약 ${f.days}일 소요</span>`:''}`;
+
+/* ---------- 라우팅 ---------- */
+const VIEWS=['v-home','v-list','v-fx','v-howto','v-admin','v-adminfx'];
+const route=()=>{let h=location.hash.slice(1)||'home';
+ const adm=canEdit&&(h==='admin'||h==='admin-fx');
+ const ab=$('admBtn');ab.hidden=!canEdit;ab.textContent=adm?'관리자 모드 종료':'관리자 모드';ab.href=adm?'#home':'#admin';ab.classList.toggle('adm-on',adm);
+ VIEWS.forEach(v=>$(v).style.display='none');$('fh').style.display='none';
+ if(!ready){closeModal(true);return}
+ $('status').style.display='none';
+ const det=h.startsWith('d-')?DS.find(d=>d.id===h.slice(2)):null;
+ if(det)h='list';
+ if(h==='admin'||h==='admin-fx'){if(!adm)h='home'}
+ if(!['home','list','fixtures','howto','admin','admin-fx'].includes(h))h='home';
+ if(h==='home'){$('v-home').style.display='flex'}
+ else{$('fh').style.display='block';drawHead(h);
+  const v={list:'v-list',fixtures:'v-fx',howto:'v-howto',admin:'v-admin','admin-fx':'v-adminfx'}[h];$(v).style.display='block';
+  ({list:drawList,fixtures:drawFx,howto:()=>{},admin:()=>renderAdmin('D'),'admin-fx':()=>renderAdmin('F')})[h]()}
+ if(det)openModal(det);else closeModal(true);
+};
+window.addEventListener('hashchange',()=>{const wasModal=$('ov').classList.contains('on');route();if(!location.hash.startsWith('#d-')&&!wasModal)window.scrollTo(0,0)});
+
+const drawHead=h=>{const adm=h.startsWith('admin');
+ const T=adm?[['admin','연출 관리'],['admin-fx','집기 관리']]:[['list','연출별 보기'],['fixtures','집기 전체'],['howto','발주 방법']];
+ $('tabs').innerHTML=T.map(([k,t])=>`<a href="#${k}" ${k===h?'aria-current="page"':''}>${t}</a>`).join('')+(adm?'':`<span class="sp"></span><button class="dlb" type="button" id="xls">${IC('dl')}<span>엑셀 다운로드</span></button>`);
+ let x='';
+ if(h==='list'){const used=['전체',...CATS.filter(c=>DS.some(d=>d.cats.includes(c)))];
+  x=`<label class="srch">${IC('search')}<input id="qL" type="search" value="${esc(qList)}" placeholder="연출·매대 검색..." aria-label="연출 검색">${qList?`<button type="button" data-clr="qL" aria-label="지우기">${IC('x')}</button>`:''}</label>
+  <div class="chips no-sb">${used.map(c=>`<button class="chip" type="button" data-c="${c}" aria-pressed="${c===catSel}">${c==='전체'?'전체보기':c}</button>`).join('')}</div>`}
+ else if(h==='fixtures')x=`<label class="srch" style="margin-bottom:12px">${IC('search')}<input id="qF" type="search" value="${esc(qFx)}" placeholder="집기·업체 검색..." aria-label="집기 검색">${qFx?`<button type="button" data-clr="qF" aria-label="지우기">${IC('x')}</button>`:''}</label>`;
+ $('fhx').innerHTML=x;
+ const xb=$('xls');if(xb)xb.onclick=doXls;
+};
+$('fhx').addEventListener('input',e=>{if(e.target.id==='qL'){qList=e.target.value;drawList()}if(e.target.id==='qF'){qFx=e.target.value;drawFx()}});
+$('fhx').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){catSel=c.dataset.c;$('fhx').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===c));drawList();return}
+ const k=e.target.closest('[data-clr]');if(k){if(k.dataset.clr==='qL')qList='';else qFx='';drawHead(location.hash.slice(1)==='fixtures'?'fixtures':'list');k.dataset.clr==='qL'?drawList():drawFx()}});
+
+/* ---------- 연출 목록 ---------- */
+const drawList=()=>{
+ const q=qList.trim();
+ const L=DS.filter(d=>(catSel==='전체'||d.cats.includes(catSel))&&(!q||(d.title+d.method+d.place).includes(q)));
+ if(!L.length){$('v-list').innerHTML=`<div class="empty">${IC('img')}${q?'검색 결과가 없어요':'등록된 연출이 없어요'}</div>`;return}
+ const groups=catSel==='전체'?CATS.map(c=>[c,L.filter(d=>(d.cats[0]||'공통')===c)]).filter(g=>g[1].length):[[catSel,L]];
+ $('v-list').innerHTML=groups.map(([c,G])=>`<div class="sech"><h2>${c}</h2><span class="cnt">${G.length}개</span></div><div class="grid">${G.map(card).join('')}</div>`).join('');
+};
+const card=d=>{const P=d.photos.filter(srcOf),t=total(d);
+ return `<a class="gc" href="#d-${esc(d.id)}"><div class="pi"><div class="im">${P.length?`<img src="${esc(srcOf(P[0]))}" alt="" loading="lazy">`:IC('img')}${P.length>1?`<span class="n">${P.length}장</span>`:''}</div></div>
+ <div class="tx"><div>${d.cats.map(c=>`<span class="bk">${c}</span>`).join('')}</div><h3>${esc(d.title||'(이름 없음)')}</h3>${d.method?`<div class="mt">${esc(d.method)}</div>`:''}
+ <div class="pr">${t?won(t):'금액 확인 중'}<small>1세트${missing(d)&&t?' · 일부 확인 중':''}</small></div></div></a>`};
+
+/* ---------- 상세 팝업 ---------- */
+let carIdx=0;
+const openModal=d=>{const P=d.photos.filter(srcOf),L=lines(d),t=total(d),ld=lead(d);carIdx=0;
+ $('md').innerHTML=`<div class="mdh"><div>${d.cats.map(c=>`<span class="bk" style="font-size:12px;padding:4px 12px">${c}</span>`).join('')}</div><button class="x" type="button" id="mdx" aria-label="닫기">${IC('x')}</button></div>
+ <div class="mdb"><h2>${esc(d.title||'(이름 없음)')}</h2>${d.method?`<div class="mt2">연출 방식<span>${esc(d.method)}</span></div>`:'<div style="height:14px"></div>'}
+ ${P.length?`<div class="car"><div class="tr" id="tr">${P.map(p=>`<figure><img src="${esc(srcOf(p))}" alt="${esc(p.cap)}">${p.cap?`<figcaption>${esc(p.cap)}</figcaption>`:''}</figure>`).join('')}</div>
+  ${P.length>1?`<button class="ar l" type="button" data-m="-1" aria-label="이전 사진">${IC('left')}</button><button class="ar r" type="button" data-m="1" aria-label="다음 사진">${IC('right')}</button><div class="dots" id="dots">${P.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}</div>`:'<div class="nophoto">강서점 사진 준비 중</div>'}
+ <div class="boxes">
+  ${d.place?`<div class="ib"><b>적용 매대</b><p>${esc(d.place)}</p></div>`:''}
+  ${d.point||d.note?`<div class="ib"><b>연출 포인트</b>${d.point?`<p>${esc(d.point)}</p>`:''}${d.note?`<p class="red">※ ${esc(d.note)}</p>`:''}</div>`:''}
+  ${L.length?`<div class="ib lead"><b>발주 시점</b>${ld.max?`<p>행사 ${ld.max+7}일 전까지 발주하세요<small>가장 오래 걸리는 집기 약 ${ld.max}일 + 여유 7일${ld.unk?' · 소요기간 확인 중인 집기 있음':''}</small></p>`:'<p>소요기간 확인 중<small>업체 발주 집기는 미리 연락해 소요기간을 확인해 주세요</small></p>'}</div>`:''}
+  <div class="ib" style="background:transparent;padding:0"><b style="padding:0 2px">이것만 사면 돼요</b>
+   <ol class="its">${L.map((i,k)=>{const f=i.fx,ps=srcOf(f.photo);return `<li><span class="nb">${k+1}</span><div class="th">${ps?`<img src="${esc(ps)}" alt="" loading="lazy">`:IC('box')}</div>
+    <div class="nm">${esc(f.name)}${f.spec?`<span>${esc(f.spec)}</span>`:''}</div><div class="am">${i.q?i.q+'개':'수량 확인 중'}<span>${f.price?won(f.price)+(i.q&&i.q>1?' × '+i.q:''):'단가 확인 중'}</span></div>
+    <div class="acts">${acts(f)}</div></li>`}).join('')||'<li style="display:block;color:var(--sub)">등록된 집기가 없어요</li>'}</ol>
+   <div class="tot"><span>1세트 금액${missing(d)?' (확인 중 제외)':''} · 운임비 별도</span><b>${t?won(t):'-'}</b></div></div>
+ </div></div>`;
+ $('ov').classList.add('on');document.body.style.overflow='hidden';
+ const tr=$('tr');if(tr)tr.addEventListener('scroll',()=>{const k=Math.round(tr.scrollLeft/tr.clientWidth);carIdx=k;const ds=$('dots');if(ds)[...ds.children].forEach((x,i)=>x.classList.toggle('on',i===k))},{passive:true});
+};
+const closeModal=quiet=>{$('ov').classList.remove('on');document.body.style.overflow=''};
+$('ov').addEventListener('click',e=>{
+ if(e.target===$('ov')||e.target.closest('#mdx')){location.hash='list';return}
+ const m=e.target.closest('[data-m]');if(m){const tr=$('tr'),n=tr.children.length;carIdx=(carIdx+Number(m.dataset.m)+n)%n;tr.children[carIdx].scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});return}
+ const im=e.target.closest('.car img');if(im){$('lbImg').src=im.src;$('lb').classList.add('on');$('lbX').focus()}});
+const lb=$('lb'),closeLb=()=>lb.classList.remove('on');
+$('lbX').addEventListener('click',closeLb);lb.addEventListener('click',e=>{if(e.target===lb)closeLb()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(lb.classList.contains('on'))closeLb();else if($('ov').classList.contains('on'))location.hash='list'});
+
+/* ---------- 집기 전체 ---------- */
+const drawFx=()=>{const q=qFx.trim();const L=FL.filter(f=>!q||(f.name+f.shop+f.spec).includes(q));
+ $('fxl').innerHTML=L.length?L.map(f=>{const ps=srcOf(f.photo),u=usedBy(f.id);return `<div class="fr"><div class="th">${ps?`<img src="${esc(ps)}" alt="" loading="lazy">`:IC('box')}</div>
+  <div><div class="no">No.${f.no} · ${esc(f.cat)}</div><div class="nm">${esc(f.name)}${f.spec?`<span>${esc(f.spec)}</span>`:''}</div></div>
+  <div class="p">${f.price?won(f.price):'<span style="color:var(--sub);font-weight:500;font-size:12px">단가 확인 중</span>'}</div>
+  <div class="acts">${acts(f)}${f.note?`<span>· ${esc(f.note)}</span>`:''}</div>
+  ${u.length?`<div class="uses">쓰는 연출 ${u.map(d=>`<a href="#d-${esc(d.id)}">${esc(d.title)}</a>`).join('')}</div>`:''}</div>`}).join(''):`<div class="empty">${IC('box')}찾는 집기가 없어요</div>`};
+
+/* ---------- 관리자 ---------- */
+const COL={D:'displays',F:'fixtures'};
+const listOf=k=>k==='D'?DS:FL;const keyOf=(k,id)=>k+':'+id;
+const drawAc=(k,id)=>{const el=document.getElementById('ac-'+k+'-'+id);if(!el)return;el.className='ac'+(dirty[keyOf(k,id)]?' dirty':'');el.innerHTML=(k==='D'?acD:acF)(id)};
+const renderAdmin=k=>{const list=$(k==='D'?'alistD':'alistF'),L=listOf(k),want=L.map(x=>x.id);
+ [...list.children].forEach(c=>{if(!want.includes(c.dataset.id))c.remove()});
+ want.forEach((id,i)=>{let el=document.getElementById('ac-'+k+'-'+id);if(!el){el=document.createElement('section');el.id='ac-'+k+'-'+id;el.dataset.id=id}
+  if(list.children[i]!==el)list.insertBefore(el,list.children[i]||null);
+  if(!dirty[keyOf(k,id)])drafts[keyOf(k,id)]=structuredClone(L.find(x=>x.id===id));drawAc(k,id)});
+ if(!L.length)list.innerHTML=`<div class="empty">${IC('box')}아직 없어요. 위의 버튼으로 추가해 주세요.</div>`};
+const saveBar=(k,id)=>{const dk=keyOf(k,id);return `<div class="save"><span class="msg" id="sm-${k}-${id}">${dirty[dk]?'<span class="msg wait">저장 안 한 변경이 있어요</span>':''}</span>
+ <div class="row">${dirty[dk]?`<button class="btn" type="button" data-a="undo" data-k="${k}" data-id="${id}">되돌리기</button>`:''}<button class="btn pri" type="button" data-a="save" data-k="${k}" data-id="${id}">저장</button></div></div>`};
+const delBtn=(k,id,extra='')=>confirmDel[keyOf(k,id)]?`<span class="cf">${extra}정말 삭제할까요? <button class="btn dk" type="button" data-a="delyes" data-k="${k}" data-id="${id}">삭제</button><button class="btn" type="button" data-a="delno" data-k="${k}" data-id="${id}">취소</button></span>`:`<button class="btn dan" type="button" data-a="del" data-k="${k}" data-id="${id}">삭제</button>`;
+const inp=(k,id,f,v,p,extra='')=>`<input data-k="${k}" data-id="${id}" data-f="${f}" value="${esc(v??'')}" placeholder="${esc(p)}" ${extra}>`;
+const acD=id=>{const d=drafts[keyOf('D',id)],i=DS.findIndex(x=>x.id===id);
+ return `<div class="ah"><b>${esc(d.title||'(이름 없음)')}</b><button class="btn" type="button" data-a="up" data-k="D" data-id="${id}" aria-label="위로" ${i===0?'disabled':''}>▲</button><button class="btn" type="button" data-a="down" data-k="D" data-id="${id}" aria-label="아래로" ${i===DS.length-1?'disabled':''}>▼</button>${delBtn('D',id)}</div>
+ <div class="ab"><div class="g2">
+  <label class="fld">연출 이름${inp('D',id,'title',d.title,'예: 딸기')}</label>
+  <label class="fld">연출 방식${inp('D',id,'method',d.method,'예: ㄷ자 행어 걸이형 모니터')}</label>
+  <label class="fld w">적용 매대${inp('D',id,'place',d.place,'예: [농산] 딸기, 고구마')}</label>
+  <label class="fld w">연출 포인트${inp('D',id,'point',d.point,'예: 매대 가운데에 ㄷ자 행어를 세우고 모니터 걸기')}</label>
+  <label class="fld w">참고 (빨간 글씨)${inp('D',id,'note',d.note,'예: USB 별도 구매 필요')}</label></div>
+ <div class="fld">카테고리 (여러 개 선택 가능)<div class="row">${CATS.map(c=>`<button class="chip" type="button" data-a="cat" data-k="D" data-id="${id}" data-c="${c}" aria-pressed="${d.cats.includes(c)}">${c}</button>`).join('')}</div></div>
+ <div class="sec">강서점 사진</div>
+ ${d.photos.map((p,j)=>`<div class="row"><img src="${esc(srcOf(p))}" alt=""><input data-k="D" data-id="${id}" data-pj="${j}" value="${esc(p.cap)}" placeholder="사진 설명" aria-label="사진 ${j+1} 설명"><button class="btn" type="button" data-a="pup" data-k="D" data-id="${id}" data-j="${j}" aria-label="앞으로" ${j===0?'disabled':''}>◀</button><button class="btn dan" type="button" data-a="pdel" data-k="D" data-id="${id}" data-j="${j}">삭제</button></div>`).join('')}
+ <div class="row">${assets?`<label class="addf">+ 사진 추가<input type="file" accept="image/*" multiple data-k="D" data-id="${id}"></label>`:''}<span class="msg wait" id="pm-D-${id}"></span></div>
+ <div class="sec">필요한 집기</div>
+ ${d.items.map((it,j)=>`<div class="irow"><select data-k="D" data-id="${id}" data-ij="${j}" aria-label="집기 ${j+1}"><option value="">집기 선택</option>${FL.map(f=>`<option value="${esc(f.id)}" ${f.id===it.f?'selected':''}>No.${f.no} ${esc(f.name)}${f.spec?' ('+esc(f.spec)+')':''}</option>`).join('')}</select>
+  <input data-k="D" data-id="${id}" data-iq="${j}" value="${it.q??''}" placeholder="수량" inputmode="numeric" aria-label="수량"><div class="row"><button class="btn" type="button" data-a="iup" data-k="D" data-id="${id}" data-j="${j}" aria-label="위로" ${j===0?'disabled':''}>▲</button><button class="btn dan" type="button" data-a="idel" data-k="D" data-id="${id}" data-j="${j}">삭제</button></div></div>`).join('')}
+ <div class="row"><button class="btn" type="button" data-a="iadd" data-k="D" data-id="${id}">+ 집기 추가</button><a href="#admin-fx" style="font-size:13px;color:var(--g);font-weight:600">목록에 없는 집기는 「집기 관리」에서 먼저 등록</a></div>
+ ${saveBar('D',id)}</div>`};
+const acF=id=>{const f=drafts[keyOf('F',id)],u=usedBy(id);
+ return `<div class="ah"><b>No.${f.no} ${esc(f.name||'(이름 없음)')}</b>${delBtn('F',id,u.length?`${u.length}개 연출에서 쓰는 중 · `:'')}</div>
+ <div class="ab"><div class="fph">${srcOf(f.photo)?`<img src="${esc(srcOf(f.photo))}" alt="">`:''}${assets?`<label class="addf">${f.photo?'사진 바꾸기':'+ 집기 사진'}<input type="file" accept="image/*" data-k="F" data-id="${id}"></label>`:''}${f.photo?`<button class="btn dan" type="button" data-a="fpdel" data-k="F" data-id="${id}">사진 삭제</button>`:''}<span class="msg wait" id="pm-F-${id}"></span></div>
+ <div class="g2">
+  <label class="fld">집기명${inp('F',id,'name',f.name,'예: 체크천')}</label>
+  <label class="fld">규격 / 모델${inp('F',id,'spec',f.spec,'예: 600×900')}</label>
+  <label class="fld">카테고리<select data-k="F" data-id="${id}" data-f="cat">${CATS.map(c=>`<option ${c===f.cat?'selected':''}>${c}</option>`).join('')}</select></label>
+  <label class="fld">구매 방식<select data-k="F" data-id="${id}" data-f="how"><option value="">선택</option>${HOWS.map(c=>`<option ${c===f.how?'selected':''}>${c}</option>`).join('')}</select></label>
+  <label class="fld">구매처 / 업체${inp('F',id,'shop',f.shop,'예: 홍가')}</label>
+  <label class="fld">담당자 연락처${inp('F',id,'tel',f.tel,'예: 010-0000-0000','inputmode="tel"')}</label>
+  <label class="fld w">구매 링크${inp('F',id,'link',f.link,'https://...','inputmode="url"')}</label>
+  <label class="fld">단가(원)${inp('F',id,'price',f.price?Number(f.price).toLocaleString('ko-KR'):'','비우면 확인 중','inputmode="numeric"')}</label>
+  <label class="fld">소요기간(일)${inp('F',id,'days',f.days,'예: 14','inputmode="numeric"')}</label>
+  <label class="fld">최소 주문 수량${inp('F',id,'moq',f.moq,'없으면 비우기','inputmode="numeric"')}</label>
+  <label class="fld w">비고${inp('F',id,'note',f.note,'예: 운임비 별도')}</label></div>
+ ${u.length?`<div class="used">쓰는 연출: ${u.map(d=>esc(d.title)).join(', ')}</div>`:''}
+ ${saveBar('F',id)}</div>`};
+const mark=(k,id)=>{const dk=keyOf(k,id);if(!dirty[dk]){dirty[dk]=true;const el=document.getElementById('ac-'+k+'-'+id);if(el)el.classList.add('dirty');const m=$('sm-'+k+'-'+id);if(m)m.innerHTML='<span class="msg wait">저장 안 한 변경이 있어요</span>'}};
+const onEdit=e=>{const t=e.target,k=t.dataset.k,id=t.dataset.id;if(!k||!id||t.type==='file')return;const d=drafts[keyOf(k,id)];if(!d)return;
+ if(t.dataset.f){const f=t.dataset.f;d[f]=['price','days','moq'].includes(f)?num(t.value):t.value}
+ else if(t.dataset.pj!=null)d.photos[+t.dataset.pj].cap=t.value;
+ else if(t.dataset.ij!=null)d.items[+t.dataset.ij].f=t.value;
+ else if(t.dataset.iq!=null)d.items[+t.dataset.iq].q=num(t.value);
+ else return;mark(k,id)};
+const doSave=async(k,id)=>{const dk=keyOf(k,id),m=$('sm-'+k+'-'+id);m.innerHTML='<span class="msg wait">저장 중...</span>';
+ const d=drafts[dk];if(k==='D')d.items=d.items.filter(i=>i.f);
+ try{const c=(k==='D'?cleanD:cleanF)(d);await db.doc(COL[k]+'/'+id).set(c);dirty[dk]=false;drafts[dk]={id,...c};drawAc(k,id);$('sm-'+k+'-'+id).innerHTML='<span class="msg ok">저장했어요 ✓</span>'}
+ catch(err){m.innerHTML='<span class="msg err">저장하지 못했어요. 다시 눌러 주세요.</span>'}};
+const onClick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.dataset.k,id=b.dataset.id,a=b.dataset.a,dk=keyOf(k,id),d=drafts[dk],j=+b.dataset.j;
+ if(a==='save')return doSave(k,id);
+ if(a==='undo'){dirty[dk]=false;drafts[dk]=structuredClone(listOf(k).find(x=>x.id===id));return drawAc(k,id)}
+ if(a==='del'||a==='delno'){confirmDel[dk]=a==='del';return drawAc(k,id)}
+ if(a==='delyes'){try{await db.doc(COL[k]+'/'+id).delete()}catch(err){confirmDel[dk]=false;drawAc(k,id)}return}
+ if(a==='up'||a==='down'){if(dirty[dk]){$('sm-'+k+'-'+id).innerHTML='<span class="msg err">먼저 저장한 뒤 순서를 바꿔 주세요</span>';return}
+  const i=DS.findIndex(x=>x.id===id),o=DS[i+(a==='up'?-1:1)];if(!o)return;const me=DS[i];
+  try{await db.doc('displays/'+me.id).update({order:o.order});await db.doc('displays/'+o.id).update({order:me.order})}catch(err){}return}
+ if(a==='cat'){const c=b.dataset.c;d.cats=d.cats.includes(c)?d.cats.filter(x=>x!==c):[...d.cats,c]}
+ else if(a==='pup'&&j>0)[d.photos[j-1],d.photos[j]]=[d.photos[j],d.photos[j-1]];
+ else if(a==='pdel')d.photos.splice(j,1);
+ else if(a==='iup'&&j>0)[d.items[j-1],d.items[j]]=[d.items[j],d.items[j-1]];
+ else if(a==='idel')d.items.splice(j,1);
+ else if(a==='iadd')d.items.push({f:'',q:1});
+ else if(a==='fpdel')d.photo=null;
+ else return;dirty[dk]=true;drawAc(k,id)};
+const shrink=f=>new Promise(res=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const s=Math.min(1,1600/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);cv.toBlob(b=>res(b||f),'image/jpeg',.85)};im.onerror=()=>{URL.revokeObjectURL(u);res(f)};im.src=u});
+const onFile=async e=>{const t=e.target;if(t.type!=='file')return;const k=t.dataset.k,id=t.dataset.id,dk=keyOf(k,id),files=[...t.files];
+ for(let i=0;i<files.length;i++){const m=$('pm-'+k+'-'+id);if(m)m.textContent=`사진 올리는 중... (${i+1}/${files.length})`;
+  try{const r=await assets.upload(await shrink(files[i]));if(k==='D')drafts[dk].photos.push({id:r.id,cap:'강서점'});else drafts[dk].photo={id:r.id,cap:''};dirty[dk]=true;drawAc(k,id)}
+  catch(err){const m2=$('pm-'+k+'-'+id);if(m2){m2.className='msg err';m2.textContent='사진을 올리지 못했어요. 다시 시도해 주세요.'}return}}
+ const m=$('pm-'+k+'-'+id);if(m)m.textContent='사진을 올렸어요. 저장을 눌러 주세요.'};
+['alistD','alistF'].forEach(x=>{const el=$(x);el.addEventListener('input',onEdit);el.addEventListener('change',e=>{if(e.target.tagName==='SELECT')onEdit(e);else onFile(e)});el.addEventListener('click',onClick)});
+$('addD').addEventListener('click',async()=>{const order=DS.reduce((a,d)=>Math.max(a,d.order),0)+1;
+ try{await db.collection('displays').doc('d'+Date.now().toString(36)).set(cleanD({order,title:'새 연출',cats:[],items:[{f:'',q:1}]}));setTimeout(()=>{const l=$('alistD').lastElementChild;if(l)l.scrollIntoView({behavior:'smooth',block:'start'})},400)}catch(e){}});
+$('addF').addEventListener('click',async()=>{const no=FL.reduce((a,f)=>Math.max(a,f.no),0)+1;
+ try{await db.collection('fixtures').doc('f'+Date.now().toString(36)).set(cleanF({no,name:'새 집기',cat:'공통'}));setTimeout(()=>{const l=$('alistF').lastElementChild;if(l)l.scrollIntoView({behavior:'smooth',block:'start'})},400)}catch(e){}});
+
+/* ---------- 엑셀 ---------- */
+let XLSX=null;
+const loadX=()=>XLSX?Promise.resolve(XLSX):new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>{XLSX=window.XLSX;res(XLSX)};s.onerror=rej;document.head.appendChild(s)});
+async function doXls(){const b=$('xls');if(!b)return;const t0=b.innerHTML;b.textContent='만드는 중...';
+ try{const X=await loadX();
+  const r1=[['연출','카테고리','연출 방식','적용 매대','집기번호','집기명','규격','구매 방식','구매처','연락처','구매 링크','수량','단가(원)','금액(원)','소요기간(일)']];
+  DS.forEach(d=>{const L=lines(d);if(!L.length)r1.push([d.title,d.cats.join(', '),d.method,d.place]);L.forEach(i=>{const f=i.fx;r1.push([d.title,d.cats.join(', '),d.method,d.place,f.no,f.name,f.spec,f.how,f.shop,f.tel,f.link,i.q??'',f.price??'',f.price&&i.q?f.price*i.q:'',f.days??''])});r1.push(['','','','','','','','','','','','','1세트 금액',total(d)]);r1.push([])});
+  const r2=[['집기번호','집기명','카테고리','규격','구매 방식','구매처','연락처','구매 링크','단가(원)','최소 수량','소요기간(일)','비고','쓰는 연출']];
+  FL.forEach(f=>r2.push([f.no,f.name,f.cat,f.spec,f.how,f.shop,f.tel,f.link,f.price??'',f.moq??'',f.days??'',f.note,usedBy(f.id).map(d=>d.title).join(', ')]));
+  const wb=X.utils.book_new(),s1=X.utils.aoa_to_sheet(r1),s2=X.utils.aoa_to_sheet(r2);
+  s1['!cols']=[20,12,22,26,8,22,22,10,14,15,30,6,11,12,10].map(w=>({wch:w}));s2['!cols']=[8,22,8,22,10,14,15,30,11,8,10,24,30].map(w=>({wch:w}));
+  X.utils.book_append_sheet(wb,s1,'연출별 발주리스트');X.utils.book_append_sheet(wb,s2,'집기리스트');
+  const data=X.write(wb,{bookType:'xlsx',type:'array'}),td=new Date(),ds=`${td.getFullYear()}${String(td.getMonth()+1).padStart(2,'0')}${String(td.getDate()).padStart(2,'0')}`;
+  const url=URL.createObjectURL(new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));const a=document.createElement('a');a.href=url;a.download=`VMD_연출_발주리스트_${ds}.xlsx`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);b.innerHTML=t0}
+ catch(err){b.textContent='내려받지 못했어요';setTimeout(()=>{const bb=$('xls');if(bb)bb.innerHTML=t0},2500)}}
+
+/* ---------- 하단 내비 ---------- */
+$('nb-back').addEventListener('click',()=>history.back());$('nb-fwd').addEventListener('click',()=>history.forward());
+$('nb-home').addEventListener('click',()=>{location.hash='home'});$('nb-re').addEventListener('click',()=>location.reload());
+
+/* ---------- 시작 ---------- */
+(()=>{const D=window.VMD_DATA;
+ if(!D){$('status').textContent='data.js 파일을 찾을 수 없어요. index.html과 같은 폴더에 data.js가 있는지 확인해 주세요.';return}
+ FX={};(D.fixtures||[]).forEach(f=>{if(f&&f.id)FX[f.id]={id:f.id,...cleanF(f)}});FL=Object.values(FX).sort((a,b)=>a.no-b.no);
+ DS=(D.displays||[]).filter(d=>d&&d.id).map(d=>({id:d.id,...cleanD(d)})).sort((a,b)=>a.order-b.order);
+ ready=true;canEdit=false;route();
+})();
+}
+</script>
+</body>
+</html>
