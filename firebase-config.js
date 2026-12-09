@@ -15,4 +15,4 @@ window.FIREBASE_CONFIG = {
 
 /* 관리자 로그인 이메일 (로그인 팝업에서는 비밀번호만 입력)
    - Firebase 콘솔 → Authentication → Users 에 만든 관리자 계정의 이메일과 같아야 해요 */
-window.ADMIN_EMAIL = "admin@kims-vmd.com";
+window.ADMIN_EMAIL = "kimsvmd@naver.com";
