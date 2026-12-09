@@ -238,6 +238,10 @@ a{color:inherit}
 .its .am{text-align:right;white-space:nowrap;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}.its .am span{display:block;font-size:11px;font-weight:400;color:var(--sub)}
 .its .acts{grid-column:3/5;margin-top:6px}
 .paysum{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--sub);border-top:1px solid light-dark(#e8e8e8,#2c2f34);padding:10px 0 2px}.paysum b{color:var(--ink)}
+.loc{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.5}
+.loc b{flex:none;background:#fde68a;color:#78350f;font-size:12px;font-weight:800;padding:2px 10px;border-radius:6px;margin-top:1px}
+.monlink{display:block;margin:6px 2px 4px;font-size:12px;font-weight:600;color:var(--g);text-decoration:none}
+.anote{margin:-4px 0 14px;font-size:13px;font-weight:600;color:var(--g)}
 .tot{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);padding:12px 0 0;margin-top:4px}
 .tot span{font-size:12px;color:var(--sub)}.tot b{font-size:22px;font-weight:900;color:var(--g);font-variant-numeric:tabular-nums;white-space:nowrap}
 .lb{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.92);display:none;place-items:center;padding:16px}
@@ -290,7 +294,7 @@ a{color:inherit}
 .aimp p{margin:0;max-width:640px}
 </style>
 <div class="px" id="aimpw" hidden><div class="aimp" id="aimp"></div></div>
-<section class="view px cont admin-v" id="v-admin"><div class="atop"><p>연출을 고치고 <b>저장</b>을 누르면 지점 화면에 바로 반영돼요. 집기는 「집기 관리」에 먼저 등록한 뒤 골라 넣어요.</p><button class="btn pri" type="button" id="addD">+ 새 연출 추가</button></div><div class="alist" id="alistD"></div></section>
+<section class="view px cont admin-v" id="v-admin"><div class="atop"><p>연출을 고치고 <b>저장</b>을 누르면 지점 화면에 바로 반영돼요. 집기는 「집기 관리」에 먼저 등록한 뒤 골라 넣어요.</p><button class="btn pri" type="button" id="addD">+ 새 연출 추가</button></div><p class="anote">모니터 세팅(전면·엔드·스탠드·벽걸이·이동식)은 영역을 '모니터'로, 상품별 연출(딸기 등)은 해당 영역으로 등록해 주세요</p><div class="alist" id="alistD"></div></section>
 <section class="view px cont admin-v" id="v-adminfx"><div class="atop"><p>집기 1개 = 카드 1장. 여기서 고치면 이 집기를 쓰는 모든 연출에 반영돼요. 구매 링크는 https:// 로 시작해야 버튼이 생겨요.</p><button class="btn pri" type="button" id="addF">+ 새 집기 등록</button></div><div class="alist" id="alistF"></div></section>
 
 <!-- ===== 모바일 하단 내비 ===== -->
@@ -311,12 +315,12 @@ a{color:inherit}
  <button type="button" id="nb-re" aria-label="새로고침"><svg class="ico"><use href="#i-rot"/></svg><span>새로고침</span></button>
 </nav>
 
-<script src="data.js?v=20261209g"></script>
+<script src="data.js?v=20261209h"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
-<script src="firebase-config.js?v=20261209g"></script>
+<script src="firebase-config.js?v=20261209h"></script>
 <script>
 {
 const CATS=['농산','수산','축산','공산','공통'];const HOWS=['사입','업체 발주','본부 일괄'];const TYPES=['모니터','일반 집기'];
@@ -330,7 +334,8 @@ const num=v=>{const n=Number(String(v??'').replace(/[^0-9.]/g,''));return n>0?n:
 const ph=p=>{const s=srcOf(p);return !s?null:s===p.url?{url:s,cap:String(p.cap||'')}:{src:s,cap:String(p.cap||'')}};
 const arr=v=>Array.isArray(v)?v:v&&typeof v==='object'?Object.values(v):[];
 const cleanF=d=>({no:Number(d.no)||0,name:String(d.name||''),type:TYPES.includes(d.type)?d.type:/모니터/.test(String(d.name||''))?'모니터':'일반 집기',spec:String(d.spec||''),cat:CATS.includes(d.cat)?d.cat:'공통',how:HOWS.includes(d.how)?d.how:'',shop:String(d.shop||''),tel:String(d.tel||''),link:String(d.link||'').trim(),price:num(d.price),moq:num(d.moq),days:num(d.days),note:String(d.note||''),photo:ph(d.photo)});
-const cleanD=d=>({order:Number(d.order)>0?Number(d.order):null,cats:arr(d.cats).filter(c=>CATS.includes(c)),title:String(d.title||''),method:String(d.method||''),place:String(d.place||''),point:String(d.point||''),note:String(d.note||''),
+const DCATS=['모니터',...CATS];const isMon=d=>d.cats.includes('모니터');
+const cleanD=d=>({order:Number(d.order)>0?Number(d.order):null,cats:arr(d.cats).filter(c=>DCATS.includes(c)),title:String(d.title||''),method:String(d.method||''),place:String(d.place||''),point:String(d.point||''),note:String(d.note||''),
  photos:arr(d.photos).map(ph).filter(Boolean),items:arr(d.items).filter(i=>i&&typeof i.f==='string').map(i=>({f:i.f,q:num(i.q)}))});
 const IC=(n,c='')=>`<svg class="ico ${c}"><use href="#i-${n}"/></svg>`;
 let FX={},FL=[],DS=[],fdb=null,stor=null,auth=null,canEdit=false,ready=false,src='',dbEmpty=false,dbMsg='',catSel='전체',gSel='전체',gSelA='전체',qList='',qFx='';
@@ -369,7 +374,7 @@ const drawHead=h=>{const adm=h.startsWith('admin');
  const T=adm?[['admin','연출 관리'],['admin-fx','집기 관리']]:[['list','연출별 보기'],['fixtures','집기 전체'],['howto','발주 방법']];
  $('tabs').innerHTML=T.map(([k,t])=>`<a href="#${k}" ${k===h?'aria-current="page"':''}>${t}</a>`).join('')+(adm?'':`<span class="sp"></span><button class="dlb" type="button" id="xls">${IC('dl')}<span>엑셀 다운로드</span></button>`);
  let x='';
- if(h==='list'){const used=['전체',...CATS.filter(c=>DS.some(d=>d.cats.includes(c)))];
+ if(h==='list'){const used=['전체',...DCATS.filter(c=>DS.some(d=>d.cats.includes(c)))];
   x=`<label class="srch">${IC('search')}<input id="qL" type="search" value="${esc(qList)}" placeholder="연출·매대 검색..." aria-label="연출 검색">${qList?`<button type="button" data-clr="qL" aria-label="지우기">${IC('x')}</button>`:''}</label>
   <div class="chips no-sb">${used.map(c=>`<button class="chip" type="button" data-c="${c}" aria-pressed="${c===catSel}">${c==='전체'?'전체보기':c}</button>`).join('')}</div>`}
  else if(h==='admin-fx')x=chipsG(gSelA,true);
@@ -387,12 +392,12 @@ const drawList=()=>{
  const q=qList.trim();
  const L=DS.filter(d=>d.title.trim()&&(catSel==='전체'||d.cats.includes(catSel))&&(!q||(d.title+d.method).includes(q)));
  if(!L.length){$('v-list').innerHTML=`<div class="empty">${IC('img')}${q?'검색 결과가 없어요':'등록된 연출이 없어요'}</div>`;return}
- const groups=catSel==='전체'?CATS.map(c=>[c,L.filter(d=>(d.cats[0]||'공통')===c)]).filter(g=>g[1].length):[[catSel,L]];
+ const groups=catSel==='전체'?DCATS.map(c=>[c,L.filter(d=>(d.cats[0]||'공통')===c)]).filter(g=>g[1].length):[[catSel,L]];
  $('v-list').innerHTML=groups.map(([c,G])=>`<div class="sech"><h2>${c}</h2><span class="cnt">${G.length}개</span></div><div class="grid">${G.map(card).join('')}</div>`).join('');
 };
 const card=d=>{const P=d.photos.filter(srcOf),t=total(d);
  return `<a class="gc" href="#d-${esc(d.id)}"><div class="pi"><div class="im">${P.length?`<img src="${esc(srcOf(P[0]))}" alt="" loading="lazy">`:IC('img')}${P.length>1?`<span class="n">${P.length}장</span>`:''}</div></div>
- <div class="tx"><div>${d.cats.map(c=>`<span class="bk">${c}</span>`).join('')}</div><h3>${esc(d.title||'(이름 없음)')}</h3>${d.method?`<div class="mt">${esc(d.method)}</div>`:''}
+ <div class="tx"><div>${d.cats.map(c=>`<span class="bk">${c}</span>`).join('')}</div><h3>${esc(d.title||'(이름 없음)')}</h3>${d.method?`<div class="mt">${esc(d.method)}</div>`:''}${isMon(d)&&d.place?`<div class="mt">${esc(d.place)}</div>`:''}
  <div class="pr">${t?won(t):'금액 확인 중'}<small>1세트${missing(d)&&t?' · 일부 확인 중':''}</small></div></div></a>`};
 
 /* ---------- 상세 팝업 ---------- */
@@ -403,9 +408,10 @@ const openModal=d=>{const P=d.photos.filter(srcOf),L=lines(d),t=total(d),ld=lead
  ${P.length?`<div class="car"><div class="tr" id="tr">${P.map(p=>`<figure><img src="${esc(srcOf(p))}" alt="${esc(p.cap)}">${p.cap?`<figcaption>${esc(p.cap)}</figcaption>`:''}</figure>`).join('')}</div>
   ${P.length>1?`<button class="ar l" type="button" data-m="-1" aria-label="이전 사진">${IC('left')}</button><button class="ar r" type="button" data-m="1" aria-label="다음 사진">${IC('right')}</button><div class="dots" id="dots">${P.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}</div>`:'<div class="nophoto">강서점 사진 준비 중</div>'}
  <div class="boxes">
+  ${isMon(d)&&d.place?`<div class="loc"><b>강서점 위치</b><span>${esc(d.place)}</span></div>`:''}
   ${d.point||d.note?`<div class="ib"><b>연출 포인트</b>${d.point?`<p>${esc(d.point)}</p>`:''}${d.note?`<p class="red">※ ${esc(d.note)}</p>`:''}</div>`:''}
   ${L.length?`<div class="ib lead"><b>발주 시점</b>${ld.max?`<p>행사 ${ld.max+7}일 전까지 발주하세요<small>가장 오래 걸리는 집기 약 ${ld.max}일 + 여유 7일${ld.unk?' · 소요기간 확인 중인 집기 있음':''}</small></p>`:'<p>소요기간 확인 중<small>업체 발주 집기는 미리 연락해 소요기간을 확인해 주세요</small></p>'}</div>`:''}
-  <div class="ib" style="background:transparent;padding:0"><b style="padding:0 2px">이것만 사면 돼요</b>
+  <div class="ib" style="background:transparent;padding:0"><b style="padding:0 2px">이것만 사면 돼요</b>${!isMon(d)&&L.some(i=>i.fx.type==='모니터')&&DS.some(x=>isMon(x)&&x.title.trim())?`<a class="monlink" href="#list" data-mon>모니터 설치 방법은 「모니터」 묶음에서 확인하세요 ›</a>`:''}
    <ol class="its">${L.map((i,k)=>{const f=i.fx,ps=srcOf(f.photo);return `<li><span class="nb">${k+1}</span><div class="th">${ps?`<img src="${esc(ps)}" alt="" loading="lazy">`:IC('box')}</div>
     <div class="nm">${esc(f.name)}${f.spec?`<span>${esc(f.spec)}</span>`:''}</div><div class="am">${i.q?i.q+'개':'수량 확인 중'}<span>${f.price?won(f.price)+(i.q&&i.q>1?' × '+i.q:''):'단가 확인 중'}</span></div>
     <div class="acts">${acts(f)}</div></li>`}).join('')||'<li style="display:block;color:var(--sub)">등록된 집기가 없어요</li>'}</ol>
@@ -416,6 +422,7 @@ const openModal=d=>{const P=d.photos.filter(srcOf),L=lines(d),t=total(d),ld=lead
 };
 const closeModal=quiet=>{$('ov').classList.remove('on');document.body.style.overflow=''};
 $('ov').addEventListener('click',e=>{
+ if(e.target.closest('[data-mon]')){e.preventDefault();catSel='모니터';location.hash='list';return}
  if(e.target===$('ov')||e.target.closest('#mdx')){location.hash='list';return}
  const m=e.target.closest('[data-m]');if(m){const tr=$('tr'),n=tr.children.length;carIdx=(carIdx+Number(m.dataset.m)+n)%n;tr.children[carIdx].scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});return}
  const im=e.target.closest('.car img');if(im){$('lbImg').src=im.src;$('lb').classList.add('on');$('lbX').focus()}});
@@ -462,13 +469,14 @@ const saveBar=(k,id)=>{const dk=keyOf(k,id);return `<div class="save"><span clas
  <div class="row">${dirty[dk]?`<button class="btn" type="button" data-a="undo" data-k="${k}" data-id="${id}">되돌리기</button>`:''}<button class="btn pri" type="button" data-a="save" data-k="${k}" data-id="${id}">저장</button></div></div>`};
 const delBtn=(k,id,extra='')=>confirmDel[keyOf(k,id)]?`<span class="cf">${extra}정말 삭제할까요? <button class="btn dk" type="button" data-a="delyes" data-k="${k}" data-id="${id}">삭제</button><button class="btn" type="button" data-a="delno" data-k="${k}" data-id="${id}">취소</button></span>`:`<button class="btn dan" type="button" data-a="del" data-k="${k}" data-id="${id}">삭제</button>`;
 const inp=(k,id,f,v,p,extra='')=>`<input data-k="${k}" data-id="${id}" data-f="${f}" value="${esc(v??'')}" placeholder="${esc(p)}" ${extra}>`;
-const AREAS=['농산','수산','축산','공산'];const areaOf=d=>AREAS.includes(d.cats[0])?d.cats[0]:'';
+const AREAS=['농산','수산','축산','공산','모니터'];const areaOf=d=>AREAS.includes(d.cats[0])?d.cats[0]:'';
 const acD=id=>{const d=drafts[keyOf('D',id)],i=DS.findIndex(x=>x.id===id);
  return `<div class="ah"><b>${esc(d.title||'(이름 없음)')}</b><button class="btn" type="button" data-a="up" data-k="D" data-id="${id}" aria-label="위로" ${i===0?'disabled':''}>▲</button><button class="btn" type="button" data-a="down" data-k="D" data-id="${id}" aria-label="아래로" ${i===DS.length-1?'disabled':''}>▼</button><button class="btn" type="button" data-a="dup" data-k="D" data-id="${id}">복제</button>${delBtn('D',id)}</div>
  <div class="ab"><div class="g2">
   <div class="fld w">영역<div class="row">${AREAS.map(c=>`<button class="chip" type="button" data-a="cat" data-k="D" data-id="${id}" data-c="${c}" aria-pressed="${c===areaOf(d)}">${c}</button>`).join('')}</div></div>
-  <label class="fld">상품${inp('D',id,'title',d.title,'예: 딸기')}</label>
+  ${areaOf(d)==='모니터'?`<label class="fld">세팅 이름${inp('D',id,'title',d.title,'예: 농산 핵심 상품 전면')}</label>`:`<label class="fld">상품${inp('D',id,'title',d.title,'예: 딸기')}</label>`}
   <label class="fld">연출 방식${inp('D',id,'method',d.method,'예: ㄷ자 행어 걸이형 모니터')}</label>
+  ${areaOf(d)==='모니터'?`<label class="fld w">강서점 위치${inp('D',id,'place',d.place,'예: [농산] 딸기, 고구마, 사과, 파프리카')}</label>`:''}
   <label class="fld w">연출 포인트${inp('D',id,'point',d.point,'예: 매대 가운데에 ㄷ자 행어를 세우고 모니터 걸기')}</label>
   <label class="fld w">참고 (빨간 글씨)${inp('D',id,'note',d.note,'예: USB 별도 구매 필요')}</label></div>
  <div class="sec">강서점 사진</div>
@@ -548,12 +556,12 @@ let XLSX=null;
 const loadX=()=>XLSX?Promise.resolve(XLSX):new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>{XLSX=window.XLSX;res(XLSX)};s.onerror=rej;document.head.appendChild(s)});
 async function doXls(){const b=$('xls');if(!b)return;const t0=b.innerHTML;b.textContent='만드는 중...';
  try{const X=await loadX();
-  const r1=[['영역','상품','연출 방식','집기번호','집기명','규격','구매 방식','결제 방법','구매처','연락처','구매 링크','수량','단가(원)','금액(원)','소요기간(일)']];
-  DS.filter(d=>d.title.trim()).forEach(d=>{const L=lines(d);if(!L.length)r1.push([d.cats.join(', '),d.title,d.method]);L.forEach(i=>{const f=i.fx;r1.push([d.cats.join(', '),d.title,d.method,f.no,f.name,f.spec,f.how,PAY[f.how]?.name??'',f.shop,f.tel,f.link,i.q??'',f.price??'',f.price&&i.q?f.price*i.q:'',f.days??''])});r1.push(['','','','','','','','','','','','','1세트 금액',total(d)]);r1.push([])});
+  const r1=[['영역','상품','연출 방식','강서점 위치','집기번호','집기명','규격','구매 방식','결제 방법','구매처','연락처','구매 링크','수량','단가(원)','금액(원)','소요기간(일)']];
+  DS.filter(d=>d.title.trim()).forEach(d=>{const L=lines(d);const loc=isMon(d)?d.place:'';if(!L.length)r1.push([d.cats.join(', '),d.title,d.method,loc]);L.forEach(i=>{const f=i.fx;r1.push([d.cats.join(', '),d.title,d.method,loc,f.no,f.name,f.spec,f.how,PAY[f.how]?.name??'',f.shop,f.tel,f.link,i.q??'',f.price??'',f.price&&i.q?f.price*i.q:'',f.days??''])});r1.push(['','','','','','','','','','','','','','1세트 금액',total(d)]);r1.push([])});
   const r2=[['집기번호','집기명','종류','카테고리','규격','구매 방식','결제 방법','구매처','연락처','구매 링크','단가(원)','최소 수량','소요기간(일)','비고','쓰는 연출']];
   fxOrdered(FL).forEach(f=>r2.push([f.no,f.name,f.type,f.cat,f.spec,f.how,PAY[f.how]?.name??'',f.shop,f.tel,f.link,f.price??'',f.moq??'',f.days??'',f.note,usedTitled(f.id).map(d=>d.title).join(', ')]));
   const wb=X.utils.book_new(),s1=X.utils.aoa_to_sheet(r1),s2=X.utils.aoa_to_sheet(r2);
-  s1['!cols']=[8,20,22,8,22,22,10,14,14,15,30,6,11,12,10].map(w=>({wch:w}));s2['!cols']=[8,22,10,8,22,10,14,14,15,30,11,8,10,24,30].map(w=>({wch:w}));
+  s1['!cols']=[8,20,22,26,8,22,22,10,14,14,15,30,6,11,12,10].map(w=>({wch:w}));s2['!cols']=[8,22,10,8,22,10,14,14,15,30,11,8,10,24,30].map(w=>({wch:w}));
   X.utils.book_append_sheet(wb,s1,'연출별 발주리스트');X.utils.book_append_sheet(wb,s2,'집기리스트');
   const data=X.write(wb,{bookType:'xlsx',type:'array'}),td=new Date(),ds=`${td.getFullYear()}${String(td.getMonth()+1).padStart(2,'0')}${String(td.getDate()).padStart(2,'0')}`;
   const url=URL.createObjectURL(new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));const a=document.createElement('a');a.href=url;a.download=`VMD_연출_발주리스트_${ds}.xlsx`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);b.innerHTML=t0}
